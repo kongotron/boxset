@@ -11,7 +11,6 @@ COPY package.json package-lock.json ./
 COPY packages/catalog/package.json packages/catalog/
 COPY apps/dashboard/package.json apps/dashboard/
 COPY apps/dashboard/ui/package.json apps/dashboard/ui/
-COPY apps/web/package.json apps/web/
 RUN npm ci --no-audit --no-fund -w @boxset/catalog -w @boxset/dashboard -w @boxset/dashboard-ui
 COPY packages/catalog packages/catalog
 COPY apps/dashboard apps/dashboard
