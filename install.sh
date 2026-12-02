@@ -152,8 +152,8 @@ preflight() {
     if [ "$(id -u)" = 0 ]; then
       info "Installing helpers: ${need[*]}"
       # </dev/null everywhere below: under `curl | bash` stdin IS the rest of this script.
-      apt-get update -qq </dev/null >/dev/null
-      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl jq util-linux fdisk e2fsprogs coreutils ca-certificates </dev/null >/dev/null
+      apt_get update >/dev/null
+      apt_get install -y --no-install-recommends curl jq util-linux fdisk e2fsprogs coreutils ca-certificates >/dev/null
     else
       die "missing ${need[*]}; install them (sudo apt install curl jq fdisk) or run with sudo"
     fi
@@ -481,7 +481,7 @@ add_fstab() { # device mountpoint fstype options
 # 4. Questions
 # ---------------------------------------------------------------------------------------
 APPS_JSON='[]' TIMEZONE='' VPN_PROVIDER='' VPN_TYPE='' VPN_COUNTRIES='' VPN_VALUES='{}' ADMIN_PASSWORD='' PASSWORD_GENERATED=0
-PUID=0 PGID=0 OWNER=''
+PUID=0 PGID=0 OWNER='' OWNER_SYSTEM=0
 
 prev_config() {
   [ -f "$INSTALL_DIR/boxset.json" ] || return 0
@@ -684,13 +684,13 @@ pick_owner() {
   elif [ "$(id -u)" != 0 ]; then   # --dry-run without sudo
     OWNER=$(id -un) PUID=$(id -u) PGID=$(id -g)
   elif id boxset >/dev/null 2>&1; then
-    OWNER=boxset PUID=$(id -u boxset) PGID=$(id -g boxset)
+    OWNER=boxset OWNER_SYSTEM=1 PUID=$(id -u boxset) PGID=$(id -g boxset)
   else
-    OWNER=boxset PUID=0 PGID=0   # created in create_owner
+    OWNER=boxset OWNER_SYSTEM=1 PUID=0 PGID=0   # created in create_owner
   fi
 }
 create_owner() {
-  if [ "$OWNER" = boxset ] && ! id boxset >/dev/null 2>&1; then
+  if [ "$OWNER_SYSTEM" = 1 ] && ! id boxset >/dev/null 2>&1; then
     run useradd --system --create-home --shell /usr/sbin/nologin boxset
     if [ "$DRY_RUN" = 0 ]; then PUID=$(id -u boxset) PGID=$(id -g boxset); fi
   fi
@@ -757,6 +757,7 @@ write_config() {
     } >"$f.new" && mv "$f.new" "$f"
     env_line LAN_SUBNET "$lan_subnet" >"$INSTALL_DIR/.env"
     env_line TZ "$TIMEZONE" >>"$INSTALL_DIR/.env"
+    env_line RENDER_GID "${RENDER_GID:-}" >>"$INSTALL_DIR/.env"
     if [ -z "$VPN_PROVIDER" ]; then : >"$INSTALL_DIR/vpn.env"
     elif [ "$VPN_VALUES" != keep ]; then
       {
@@ -771,9 +772,150 @@ write_config() {
   ok "boxset.json, .env, vpn.env and secrets.env (root only)"
 }
 
+# Write a file only if its content differs. Returns 0 when it changed.
+put_file() { # path mode content
+  if [ -f "$1" ] && [ "$(cat "$1")" = "$3" ]; then return 1; fi
+  if [ "$DRY_RUN" = 1 ]; then printf '   %swould write %s%s\n' "$DIM" "$1" "$N"; return 0; fi
+  install -d "$(dirname "$1")"
+  printf '%s\n' "$3" >"$1.boxset-tmp" && chmod "$2" "$1.boxset-tmp" && mv "$1.boxset-tmp" "$1"
+}
+# Waits for the apt lock (a fresh install runs its own updates on first boot) and never
+# stops to ask questions (Ubuntu 24.04's needrestart would).
+apt_get() {
+  if [ "$DRY_RUN" = 1 ] && [ "$1" != update ]; then printf '   %swould run:%s apt-get %s\n' "$DIM" "$N" "$*"; return 0; fi
+  [ "$(id -u)" = 0 ] || return 0
+  DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a NEEDRESTART_SUSPEND=1 apt-get -o DPkg::Lock::Timeout=300 -qq "$@" </dev/null
+}
+apt_install() { apt_get install -y --no-install-recommends "$@"; }
+
 system_setup() {
   step "Preparing the system"
-  todo "Docker, sleep off for laptops, graphics access, automatic security updates"
+  apt_get update
+  setup_docker
+  setup_no_sleep
+  setup_graphics
+  setup_updates
+  setup_tweaks
+}
+
+setup_docker() {
+  local fresh_docker=1
+  if snap list docker >/dev/null 2>&1; then
+    die "Docker is installed as a snap, which cannot see disks under /mnt or /srv. Remove it (sudo snap remove docker) and run this again."
+  fi
+  if command -v docker >/dev/null 2>&1; then
+    if ! docker compose version >/dev/null 2>&1; then
+      # Distro docker.io without Compose v2.
+      info "Docker is installed but Docker Compose is missing; adding it."
+      apt_install docker-compose-v2 >/dev/null 2>&1 || apt_install docker-compose-plugin >/dev/null 2>&1 \
+        || die "could not add Docker Compose to the existing Docker. Remove docker.io (sudo apt remove docker.io) and run this again."
+    fi
+    ok "Docker already installed ($(docker --version 2>/dev/null | sed 's/^Docker version //; s/,.*//'))"
+    fresh_docker=0
+  else
+    info "Installing Docker from docker.com (a couple of minutes)"
+    local arch codename
+    arch=$(dpkg --print-architecture)
+    # shellcheck disable=SC1091
+    codename=$(. /etc/os-release && echo "${VERSION_CODENAME:-}")
+    [ -n "$codename" ] || die "cannot tell which $OS_NAME release this is"
+    apt_get update
+    apt_install ca-certificates curl gnupg >/dev/null
+    run install -m 0755 -d /etc/apt/keyrings
+    run curl -fsSL "https://download.docker.com/linux/$OS_ID/gpg" -o /etc/apt/keyrings/docker.asc
+    run chmod a+r /etc/apt/keyrings/docker.asc
+    put_file /etc/apt/sources.list.d/docker.list 644 \
+      "deb [arch=$arch signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/$OS_ID $codename stable" || true
+    apt_get update
+    apt_install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin >/dev/null
+    ok "Docker installed"
+  fi
+
+  # Keep container logs from filling the disk over months of running.
+  local cfg=/etc/docker/daemon.json want='{"log-driver":"local","log-opts":{"max-size":"10m","max-file":"3"}}' merged
+  if [ -f $cfg ]; then
+    jq -e 'has("log-driver")' $cfg >/dev/null 2>&1 && merged='' || merged=$(jq --argjson w "$want" '$w + .' $cfg 2>/dev/null || true)
+  else
+    merged=$(jq . <<<"$want")
+  fi
+  local restart=0
+  if [ -n "$merged" ] && put_file $cfg 644 "$merged"; then restart=1; ok "Docker log size limited (10 MB x 3 per app)"; fi
+  run systemctl enable -q --now docker
+  if [ "$restart" = 1 ]; then
+    # Never interrupt containers someone already runs on this PC.
+    if [ "$fresh_docker" = 0 ] && [ -n "$(docker ps -q 2>/dev/null)" ]; then
+      info "The log limit applies after Docker next restarts (not restarting it under your running containers)."
+    else
+      run systemctl restart docker
+    fi
+  fi
+  [ "$DRY_RUN" = 1 ] || docker info >/dev/null 2>&1 || die "Docker is installed but not running (see: systemctl status docker)"
+
+  # The person who ran sudo can use docker without sudo (docker group = root-equivalent;
+  # fine on a box that is theirs).
+  if [ "$OWNER_SYSTEM" = 0 ] && ! id -nG "$OWNER" | tr ' ' '\n' | grep -qx docker; then
+    run usermod -aG docker "$OWNER"
+    ok "$OWNER can run docker without sudo (after logging in again)"
+  fi
+
+  # gluetun needs the tun device.
+  if [ ! -e /dev/net/tun ]; then
+    run modprobe tun || true
+    [ "$DRY_RUN" = 1 ] || [ -e /dev/net/tun ] || warn "/dev/net/tun is missing, so the VPN cannot start. Is this a container or a restricted VPS?"
+  fi
+}
+
+setup_no_sleep() {
+  # A media box that falls asleep stops downloading and streaming. Desktop Ubuntu suspends
+  # after 20 idle minutes by default, so this applies to every PC, not just laptops.
+  local t changed=0
+  for t in sleep.target suspend.target hibernate.target hybrid-sleep.target; do
+    if [ "$(systemctl is-enabled "$t" 2>/dev/null || true)" != masked ]; then run systemctl mask -q "$t"; changed=1; fi
+  done
+  if [ "$LAPTOP" = 1 ]; then
+    # Closing the lid does nothing (sleep is off anyway; this stops logind trying).
+    put_file /etc/systemd/logind.conf.d/90-boxset.conf 644 "# boxset: closing the lid must not stop the media box
+[Login]
+HandleLidSwitch=ignore
+HandleLidSwitchExternalPower=ignore
+HandleLidSwitchDocked=ignore" && changed=1
+  fi
+  if [ "$changed" = 1 ]; then
+    if [ "$LAPTOP" = 1 ]; then ok "Sleep switched off; closing the lid is ignored"; else ok "Sleep switched off"; fi
+  else ok "Sleep already off"; fi
+}
+
+RENDER_GID=''
+setup_graphics() {
+  [ "$HW_TRANSCODE" = true ] || { info "No usable graphics chip for video conversion; skipping."; return 0; }
+  RENDER_GID=$(getent group render | cut -d: -f3 || true)
+  local g
+  for g in render video; do
+    getent group "$g" >/dev/null || continue
+    if ! id -nG "$OWNER" 2>/dev/null | tr ' ' '\n' | grep -qx "$g"; then run usermod -aG "$g" "$OWNER"; fi
+  done
+  ok "Apps may use the graphics chip for video conversion (render group ${RENDER_GID:-none})"
+}
+
+setup_updates() {
+  # Security updates install themselves; nothing reboots on its own.
+  dpkg -s unattended-upgrades >/dev/null 2>&1 || apt_install unattended-upgrades >/dev/null
+  put_file /etc/apt/apt.conf.d/20auto-upgrades 644 'APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";' || true
+  ok "Automatic security updates on"
+}
+
+setup_tweaks() {
+  # The arrs, Plex and Jellyfin watch the library for changes; the default limit is low
+  # on older kernels.
+  put_file /etc/sysctl.d/90-boxset.conf 644 "# boxset: room for the media apps to watch large libraries
+fs.inotify.max_user_watches=524288
+fs.inotify.max_user_instances=1024" && run sysctl -q --system >/dev/null
+  if [ -n "$TIMEZONE" ] && [ "$(timedatectl show -p Timezone --value 2>/dev/null || true)" != "$TIMEZONE" ]; then
+    run timedatectl set-timezone "$TIMEZONE"
+    ok "PC clock set to $TIMEZONE"
+  fi
+  return 0
 }
 start_apps() {
   step "Starting the apps"

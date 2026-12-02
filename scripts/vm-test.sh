@@ -23,13 +23,13 @@ SYS_GB=40
 MEDIA_GB=100
 PUBKEY=${BOXSET_VM_PUBKEY:-$HOME/.ssh/id_ed25519_personal.pub}
 KEY=${PUBKEY%.pub}
-VM_USER=boxset
+VM_USER=tester
 
 image_url() {
   case $1 in
     ubuntu24) echo https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img ;;
     ubuntu22) echo https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.img ;;
-    debian12) echo https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2 ;;
+    debian12) echo https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-generic-amd64.qcow2 ;;
     *) echo "unknown distro: $1 (ubuntu24, ubuntu22, debian12)" >&2; exit 1 ;;
   esac
 }
