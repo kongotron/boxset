@@ -7,6 +7,7 @@
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "presets": "node scripts/build-presets.mjs presets/raw presets"
+    "presets": "node scripts/build-presets.mjs presets/raw presets",
+    "embed": "node scripts/embed-catalog.mjs"
   }
 }

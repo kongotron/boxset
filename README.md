@@ -3,7 +3,13 @@
 Turn one Linux PC into a complete media box with one script: download apps, a media server,
 your media folders and permissions, all set up and wired together.
 
-> **Status: work in progress.** The installer is being built and is not ready to run yet.
+> **Status: work in progress.** The installer checks the PC, asks its questions, sets up the
+> media disk and saves the settings. Installing Docker and the apps comes next. To see what
+> it would do on your PC without changing anything:
+>
+> ```bash
+> curl -fsSL https://raw.githubusercontent.com/kongotron/boxset/main/install.sh | sudo bash -s -- --dry-run
+> ```
 
 ## What it will do
 
@@ -42,5 +48,7 @@ must be on the same disk so files are not stored twice.
 
 ## Development
 
-See [DESIGN.md](DESIGN.md). `npm ci && npm test` runs the tests; `scripts/vm-test.sh` makes
+See [DESIGN.md](DESIGN.md) and [docs/answers.md](docs/answers.md) for unattended installs.
+`npm ci && npm test` runs the tests (needs bash and jq); `npm run embed` refreshes the app list
+inside install.sh after catalog changes; `scripts/vm-test.sh` makes
 throwaway test VMs (fresh OS plus a blank media disk) on a libvirt host.

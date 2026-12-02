@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck -w @boxset/dashboard
-      - run: npm test -w @boxset/dashboard
+      - run: npm test
 
   image:
     needs: test

@@ -1,0 +1,15 @@
+{
+  "mediaServer": "plex",
+  "apps": "recommended",
+  "media": "auto",
+  "timezone": "Europe/London",
+  "vpn": {
+    "provider": "mullvad",
+    "type": "wireguard",
+    "countries": "Netherlands",
+    "values": { "WIREGUARD_PRIVATE_KEY": "...", "WIREGUARD_ADDRESSES": "10.64.0.2/32" }
+  },
+  "password": "",
+  "preferences": true,
+  "confirm": true
+}
