@@ -20,13 +20,16 @@ export function readSecrets(file: string): Secrets {
   return { apps: s.apps ?? {} };
 }
 
-/** Adds a login for every managed app in the config that does not have one. Never changes existing ones. */
-export function ensureSecrets(file: string, config: BoxConfig): { secrets: Secrets; changed: boolean } {
+/**
+ * Adds a login for every managed app in the config that does not have one, using the
+ * admin password from the installer when given. Never changes existing ones.
+ */
+export function ensureSecrets(file: string, config: BoxConfig, password?: string): { secrets: Secrets; changed: boolean } {
   const secrets = readSecrets(file);
   let changed = !existsSync(file);
   for (const id of MANAGED_LOGINS) {
     if (config.apps.includes(id) && !secrets.apps[id]) {
-      secrets.apps[id] = { username: 'admin', password: randomSecret(20) };
+      secrets.apps[id] = { username: 'admin', password: password || randomSecret(20) };
       changed = true;
     }
   }

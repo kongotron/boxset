@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck -w @boxset/dashboard
       - run: npm test
+      - name: every catalog image exists
+        run: scripts/check-images.sh
 
   image:
     needs: test

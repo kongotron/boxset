@@ -41,6 +41,13 @@ describe('install.sh', () => {
     });
   });
 
+  it('reads back exactly what env_line wrote', () => {
+    for (const v of ['plain=+/', `it's "q" $x \\ end`, 'a\\\\b', '']) {
+      const out = sh(`f=$(mktemp); env_line K "$1" >"$f"; env_get "$f" K`.replace('"$1"', `'${v.replace(/'/g, `'\\''`)}'`));
+      expect(out).toBe(v);
+    }
+  });
+
   it('writes env values compose can read back', () => {
     const out = sh(`env_line A 'plain=+/'; env_line B "it's \\"q\\" \\$x \\\\"`);
     expect(out).toBe(`A='plain=+/'\nB="it's \\"q\\" \\$x \\\\"\n`);

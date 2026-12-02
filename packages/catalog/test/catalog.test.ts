@@ -21,7 +21,7 @@ describe('catalog', () => {
     const uniq = (xs: unknown[]) => new Set(xs).size === xs.length;
     expect(uniq(APPS.map((a) => a.id))).toBe(true);
     expect(uniq(APPS.map((a) => a.ip))).toBe(true);
-    expect(uniq(APPS.map((a) => a.port))).toBe(true);
+    expect(uniq(APPS.flatMap((a) => (a.port ? [a.port] : [])))).toBe(true);
   });
 
   it('only depends on apps that exist', () => {
@@ -86,8 +86,19 @@ describe('generateCompose', () => {
     expect(doc.services.plex.network_mode).toBe('host');
   });
 
-  it('mounts the install dir at the same path in the dashboard', () => {
-    expect(doc.services.dashboard.volumes).toContain('/opt/boxset:/opt/boxset');
+  it('has no dashboard service (jovi is the dashboard)', () => {
+    expect(doc.services.dashboard).toBeUndefined();
+  });
+
+  it('handles apps without a web port, different inside ports and user', () => {
+    const all = parse(generateCompose(resolveConfig({ ...c, apps: [...c.apps, 'unpackerr', 'audiobookshelf', 'pinchflat', 'kometa'] })));
+    expect(all.services.unpackerr.ports).toBeUndefined();
+    expect(all.services.unpackerr.user).toBe(`${c.puid}:${c.pgid}`);
+    expect(all.services.unpackerr.environment.UN_SONARR_0_API_KEY).toBe('${SONARR_API_KEY}');
+    expect(all.services.unpackerr.environment.UN_SONARR_0_URL).toBe('http://10.73.0.11:8989');
+    expect(all.services.audiobookshelf.ports).toEqual(['13378:80']);
+    expect(all.services.pinchflat.volumes).toContain(`${c.dataDir}/media/youtube:/downloads`);
+    expect(all.services.kometa.labels['boxset.start-after-setup']).toBe('true');
   });
 
   it('publishes the torrent port only without a VPN', () => {

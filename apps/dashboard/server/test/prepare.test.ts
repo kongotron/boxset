@@ -15,7 +15,8 @@ describe('prepare', () => {
     const r = prepare(paths, { puid: 1234, pgid: 4321, password: 'correct horse' });
 
     const compose = parse(readFileSync(paths.compose, 'utf8'));
-    expect(Object.keys(compose.services)).toEqual(expect.arrayContaining(['gluetun', 'sonarr', 'radarr', 'prowlarr', 'qbittorrent', 'dashboard']));
+    expect(Object.keys(compose.services)).toEqual(expect.arrayContaining(['gluetun', 'sonarr', 'radarr', 'prowlarr', 'qbittorrent']));
+    expect(compose.services.dashboard).toBeUndefined();
     expect(compose.services.sonarr.environment.PUID).toBe('1234');
     expect(JSON.parse(readFileSync(paths.boxsetJson, 'utf8')).puid).toBe(1234);
     expect(r.config.apps).toContain('qbittorrent');
@@ -29,7 +30,7 @@ describe('prepare', () => {
 
     const secrets = readSecrets(paths.secrets);
     expect(secrets.apps.sonarr.username).toBe('admin');
-    expect(secrets.apps.sonarr.password).toMatch(/^[A-Za-z0-9]{20}$/);
+    expect(secrets.apps.sonarr.password).toBe('correct horse');
     expect(statSync(paths.secrets).mode & 0o777).toBe(0o600);
 
     const conf = readFileSync(qbitConf(paths.installDir), 'utf8');
@@ -49,6 +50,35 @@ describe('prepare', () => {
 
     const auth = JSON.parse(readFileSync(paths.auth, 'utf8'));
     expect(verifyPassword('correct horse', auth.hash)).toBe(true);
+  });
+
+  it('writes the generated API key into each arr before its first start', () => {
+    const { paths } = tempInstall();
+    const key = 'a'.repeat(32);
+    prepare(paths, { password: 'pw', apiKeys: { sonarr: key } });
+    const xml = readFileSync(join(paths.installDir, 'config/sonarr/config.xml'), 'utf8');
+    expect(xml).toContain(`<ApiKey>${key}</ApiKey>`);
+    expect(xml).toContain('<Port>8989</Port>');
+    expect(xml).toContain('<AnalyticsEnabled>False</AnalyticsEnabled>');
+    expect(statSync(join(paths.installDir, 'config/sonarr/config.xml')).mode & 0o777).toBe(0o600);
+    // Radarr got no key: it makes its own on first start.
+    expect(existsSync(join(paths.installDir, 'config/radarr/config.xml'))).toBe(false);
+    // Never replaced once there.
+    prepare(paths, { apiKeys: { sonarr: 'b'.repeat(32) } });
+    expect(readFileSync(join(paths.installDir, 'config/sonarr/config.xml'), 'utf8')).toBe(xml);
+  });
+
+  it('writes Recyclarr and qbit_manage config that point at the right apps', () => {
+    const { paths, config } = tempInstall();
+    writeFileSync(paths.boxsetJson, JSON.stringify({ ...config, apps: [...config.apps, 'recyclarr', 'qbit_manage'] }));
+    prepare(paths, { password: 'p"w', apiKeys: { sonarr: 's'.repeat(32), radarr: 'r'.repeat(32) } });
+    const rec = parse(readFileSync(join(paths.installDir, 'config/recyclarr/recyclarr.yml'), 'utf8'));
+    expect(rec.sonarr.sonarr).toEqual({ base_url: 'http://10.73.0.11:8989', api_key: 's'.repeat(32) });
+    expect(rec.radarr.radarr.api_key).toBe('r'.repeat(32));
+    const qbm = parse(readFileSync(join(paths.installDir, 'config/qbit_manage/config.yml'), 'utf8'));
+    // qBittorrent goes through the VPN in the test config, so it is reached on gluetun's IP.
+    expect(qbm.qbt).toEqual({ host: '10.73.0.2:8080', user: 'admin', pass: 'p"w' });
+    expect(qbm.directory.root_dir).toBe('/data/torrents/');
   });
 
   it('is idempotent and never overwrites existing config', () => {

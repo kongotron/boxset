@@ -11,5 +11,6 @@
 | `timezone` | e.g. `"Europe/London"` |
 | `vpn` | `"none"`, or `{"provider", "type", "countries", "values": {FIELD: value}}`; providers and their fields are in `packages/catalog/src/vpn.ts` |
 | `password` | the admin password for jovi and the apps; `""` makes one up |
+| `plexClaim` | a claim code from https://plex.tv/claim (valid 4 minutes) to link Plex to an account on first start; leave out to sign in from Plex later |
 | `preferences` | `true` / `false`: import our preferences and tweaks at the end |
 | `confirm` | `true` skips the final "Go ahead?" |

@@ -23,7 +23,12 @@ async function main(argv: string[]): Promise<number> {
       const r = prepare(paths, {
         puid: int(process.env.BOXSET_PUID),
         pgid: int(process.env.BOXSET_PGID),
-        password: process.env.BOXSET_PASSWORD || undefined,
+        password: process.env.BOXSET_PASSWORD || process.env.ADMIN_PASSWORD || undefined,
+        apiKeys: Object.fromEntries(
+          ['sonarr', 'radarr', 'lidarr', 'prowlarr']
+            .map((id) => [id, process.env[`${id.toUpperCase()}_API_KEY`] ?? ''])
+            .filter(([, k]) => /^[0-9a-f]{32}$/.test(k)),
+        ),
         log: (m) => console.log(`  ${m}`),
       });
       console.log(`  prepared ${r.config.apps.length} apps in ${paths.installDir}`);

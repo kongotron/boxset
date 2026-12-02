@@ -55,8 +55,19 @@ export interface AppDef {
   category: Category;
   description: string;
   image: string;
-  /** Web UI port inside the container (also published on the host). */
-  port: number;
+  /** Web UI port, published on the host. Omitted for apps with no web UI (they run in the background). */
+  port?: number;
+  /** Port inside the container when it differs from `port` (published as port:containerPort). */
+  containerPort?: number;
+  /** Run the container as PUID:PGID (images that take `user:` rather than PUID/PGID env). */
+  runAsUser?: boolean;
+  /**
+   * Needs details that only exist after setup (a Plex token, a user's own API key). The
+   * installer does not start it; wiring (or the user, via manualSteps) does once it is configured.
+   */
+  startAfterSetup?: boolean;
+  /** Extra mounts, [host path relative to dataDir, container path]. */
+  dataMounts?: Array<[string, string]>;
   /** Last octet on the boxset network. Fixed so VPN-routed apps can reach others by IP. */
   ip: number;
   homepage: string;
@@ -71,8 +82,8 @@ export interface AppDef {
   /** Routed through gluetun unless the user says otherwise. */
   vpnDefault?: boolean;
   api: ApiKind;
-  /** Path checked by the dashboard to decide the app is up. */
-  healthPath: string;
+  /** Path checked to decide the app is up; omitted = running is enough. */
+  healthPath?: string;
   folders?: MediaFolder[];
   /** linuxserver images take PUID/PGID; others need different env or none. */
   userEnv?: 'linuxserver' | 'uid-gid' | 'none';

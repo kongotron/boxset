@@ -110,7 +110,7 @@ function usedHostPorts(config: BoxConfig): Set<number> {
   const ports = new Set<number>();
   for (const id of config.apps) {
     const app = getApp(id);
-    ports.add(app.port);
+    if (app.port) ports.add(app.port);
     for (const p of app.extraPorts ?? []) ports.add(Number(p.split(':')[0]));
   }
   return ports;
