@@ -1,0 +1,31 @@
+{
+  "languages": [
+    "en"
+  ],
+  "general": {
+    "enabled_providers": [
+      "embeddedsubtitles",
+      "podnapisi",
+      "gestdown",
+      "yifysubtitles"
+    ],
+    "adaptive_searching": true,
+    "upgrade_subs": true,
+    "embedded_subs_show_desired": true,
+    "minimum_score": 90,
+    "minimum_score_movie": 70,
+    "serie_default_enabled": true,
+    "movie_default_enabled": true
+  },
+  "subsync": {
+    "use_subsync": true,
+    "use_subsync_threshold": true,
+    "subsync_threshold": 90,
+    "use_subsync_movie_threshold": true,
+    "subsync_movie_threshold": 70
+  },
+  "embeddedsubtitles": {
+    "fallback_lang": "en",
+    "hi_fallback": false
+  }
+}

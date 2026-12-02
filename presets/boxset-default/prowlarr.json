@@ -1,0 +1,69 @@
+{
+  "indexers": [
+    {
+      "name": "1337x",
+      "definitionName": "1337x",
+      "needsFlareSolverr": true
+    },
+    {
+      "name": "Bangumi Moe",
+      "definitionName": "bangumi-moe",
+      "needsFlareSolverr": false
+    },
+    {
+      "name": "Knaben",
+      "definitionName": "Knaben",
+      "needsFlareSolverr": false
+    },
+    {
+      "name": "Nyaa.si",
+      "definitionName": "nyaasi",
+      "needsFlareSolverr": false
+    },
+    {
+      "name": "Shana Project",
+      "definitionName": "shanaproject",
+      "needsFlareSolverr": false
+    },
+    {
+      "name": "showRSS",
+      "definitionName": "showrss",
+      "needsFlareSolverr": false
+    },
+    {
+      "name": "SubsPlease",
+      "definitionName": "SubsPlease",
+      "needsFlareSolverr": false
+    },
+    {
+      "name": "The Pirate Bay",
+      "definitionName": "thepiratebay",
+      "needsFlareSolverr": false
+    },
+    {
+      "name": "Tokyo Toshokan",
+      "definitionName": "tokyotosho",
+      "needsFlareSolverr": false
+    },
+    {
+      "name": "TorrentDownload",
+      "definitionName": "torrentdownload",
+      "needsFlareSolverr": false
+    },
+    {
+      "name": "TorrentProject2",
+      "definitionName": "torrentproject2",
+      "needsFlareSolverr": false
+    },
+    {
+      "name": "Uindex",
+      "definitionName": "uindex",
+      "needsFlareSolverr": true
+    },
+    {
+      "name": "YTS",
+      "definitionName": "yts",
+      "needsFlareSolverr": false
+    }
+  ]
+}

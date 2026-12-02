@@ -1,0 +1,28 @@
+{
+  "name": "@boxset/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "boxset": "dist/cli.js" },
+  "scripts": {
+    "build": "npm run build:server && npm run build:ui",
+    "build:server": "node server/build.mjs",
+    "build:ui": "test ! -f ui/package.json || npm run build -w @boxset/dashboard-ui",
+    "dev": "node --watch --experimental-strip-types server/src/cli.ts serve",
+    "start": "node dist/cli.js serve",
+    "test": "vitest run",
+    "typecheck": "tsc -p server/tsconfig.json"
+  },
+  "dependencies": {
+    "@boxset/catalog": "*",
+    "@hono/node-server": "^1.14.0",
+    "hono": "^4.7.0",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.2.0"
+  }
+}

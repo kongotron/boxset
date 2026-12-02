@@ -1,0 +1,5 @@
+node_modules/
+dist/
+presets/raw/
+*.log
+.env

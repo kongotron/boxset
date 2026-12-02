@@ -1,0 +1,101 @@
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'yaml';
+import { describe, expect, it } from 'vitest';
+import { verifyPassword, verifyQbittorrentHash } from '../src/crypto.ts';
+import { prepare } from '../src/prepare.ts';
+import { readSecrets } from '../src/secrets.ts';
+import { tempInstall } from './helpers.ts';
+
+const qbitConf = (dir: string) => join(dir, 'config/qbittorrent/qBittorrent/qBittorrent.conf');
+
+describe('prepare', () => {
+  it('writes compose, folders, secrets and a qBittorrent login', () => {
+    const { paths } = tempInstall();
+    const r = prepare(paths, { puid: 1234, pgid: 4321, password: 'correct horse' });
+
+    const compose = parse(readFileSync(paths.compose, 'utf8'));
+    expect(Object.keys(compose.services)).toEqual(expect.arrayContaining(['gluetun', 'sonarr', 'radarr', 'prowlarr', 'qbittorrent', 'dashboard']));
+    expect(compose.services.sonarr.environment.PUID).toBe('1234');
+    expect(JSON.parse(readFileSync(paths.boxsetJson, 'utf8')).puid).toBe(1234);
+    expect(r.config.apps).toContain('qbittorrent');
+
+    for (const f of ['media/tv', 'media/movies', 'torrents/tv', 'torrents/movies', 'torrents/incomplete']) {
+      expect(statSync(join(paths.dataDir, f)).isDirectory()).toBe(true);
+    }
+    for (const app of ['sonarr', 'radarr', 'prowlarr', 'bazarr', 'qbittorrent', 'dashboard']) {
+      expect(existsSync(join(paths.installDir, 'config', app))).toBe(true);
+    }
+
+    const secrets = readSecrets(paths.secrets);
+    expect(secrets.apps.sonarr.username).toBe('admin');
+    expect(secrets.apps.sonarr.password).toMatch(/^[A-Za-z0-9]{20}$/);
+    expect(statSync(paths.secrets).mode & 0o777).toBe(0o600);
+
+    const conf = readFileSync(qbitConf(paths.installDir), 'utf8');
+    const m = conf.match(/^WebUI\\Password_PBKDF2="@ByteArray\(([A-Za-z0-9+/=]+):([A-Za-z0-9+/=]+)\)"$/m);
+    expect(m).not.toBeNull();
+    expect(Buffer.from(m![1], 'base64')).toHaveLength(16);
+    expect(Buffer.from(m![2], 'base64')).toHaveLength(64);
+    expect(verifyQbittorrentHash(secrets.apps.qbittorrent.password, `${m![1]}:${m![2]}`)).toBe(true);
+    expect(conf).toContain('WebUI\\Username=admin');
+    expect(conf).toContain('WebUI\\AuthSubnetWhitelist=10.73.0.0/24');
+    expect(conf).toContain('WebUI\\AuthSubnetWhitelistEnabled=true');
+    expect(conf).toContain('WebUI\\HostHeaderValidation=false');
+    expect(conf).toContain('WebUI\\CSRFProtection=true');
+    expect(conf).toContain('Session\\DefaultSavePath=/data/torrents');
+    expect(conf).toContain('Session\\TempPath=/data/torrents/incomplete');
+    expect(conf.indexOf('[Preferences]')).toBeLessThan(conf.indexOf('WebUI\\Username'));
+
+    const auth = JSON.parse(readFileSync(paths.auth, 'utf8'));
+    expect(verifyPassword('correct horse', auth.hash)).toBe(true);
+  });
+
+  it('is idempotent and never overwrites existing config', () => {
+    const { paths } = tempInstall();
+    prepare(paths, { password: 'first' });
+    const secretsBefore = readFileSync(paths.secrets, 'utf8');
+    const authBefore = readFileSync(paths.auth, 'utf8');
+    writeFileSync(qbitConf(paths.installDir), '[Preferences]\nWebUI\\Username=mine\n');
+    const composeBefore = readFileSync(paths.compose, 'utf8');
+
+    const again = prepare(paths, {});
+    expect(again.created).toEqual([]);
+    expect(again.seeded).toEqual([]);
+    expect(readFileSync(paths.secrets, 'utf8')).toBe(secretsBefore);
+    expect(readFileSync(paths.auth, 'utf8')).toBe(authBefore);
+    expect(readFileSync(qbitConf(paths.installDir), 'utf8')).toBe('[Preferences]\nWebUI\\Username=mine\n');
+    expect(readFileSync(paths.compose, 'utf8')).toBe(composeBefore);
+
+    // A new password from a re-run of the installer replaces the old hash.
+    prepare(paths, { password: 'second' });
+    expect(verifyPassword('second', JSON.parse(readFileSync(paths.auth, 'utf8')).hash)).toBe(true);
+  });
+
+  it('adds logins for apps added later without touching existing ones', () => {
+    const { paths, config } = tempInstall();
+    prepare(paths, { password: 'x' });
+    const before = readSecrets(paths.secrets);
+    writeFileSync(paths.boxsetJson, JSON.stringify({ ...config, apps: [...config.apps, 'lidarr'] }));
+    prepare(paths, {});
+    const after = readSecrets(paths.secrets);
+    expect(after.apps.sonarr).toEqual(before.apps.sonarr);
+    expect(after.apps.lidarr.password).toBeTruthy();
+    expect(existsSync(join(paths.dataDir, 'media/music'))).toBe(true);
+  });
+
+  it('makes up a dashboard password when none is given the first time', () => {
+    const { paths } = tempInstall();
+    const logs: string[] = [];
+    prepare(paths, { log: (m) => logs.push(m) });
+    const line = logs.find((l) => l.startsWith('dashboard password: '))!;
+    const pw = line.split(' ')[2];
+    expect(verifyPassword(pw, JSON.parse(readFileSync(paths.auth, 'utf8')).hash)).toBe(true);
+  });
+
+  it('refuses a broken boxset.json', () => {
+    const { paths, config } = tempInstall();
+    writeFileSync(paths.boxsetJson, JSON.stringify({ ...config, apps: ['plex', 'jellyfin'] }));
+    expect(() => prepare(paths, {})).toThrow(/Pick one of Plex or Jellyfin/);
+  });
+});

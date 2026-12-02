@@ -1,0 +1,12 @@
+{
+  "name": "boxset",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*", "apps/dashboard/ui"],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "presets": "node scripts/build-presets.mjs presets/raw presets"
+  }
+}
