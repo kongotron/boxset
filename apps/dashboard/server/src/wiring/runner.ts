@@ -11,6 +11,8 @@ export interface WiringOptions {
   /** Called after each pass that ran something. */
   onFinished?: (summary: { done: number; failed: number; manual: number }) => void;
   stepTimeoutMs?: number;
+  /** Called when a step finishes (done, manual or failed). */
+  onStep?: (def: StepDef, status: 'done' | 'manual' | 'failed', detail?: string) => void;
 }
 
 /**
@@ -167,8 +169,11 @@ export class Wiring {
       ]);
       const o = typeof outcome === 'string' ? { detail: outcome } : (outcome ?? {});
       this.opts.state.setStep(def.id, o.status ?? 'done', o.detail);
+      this.opts.onStep?.(def, o.status ?? 'done', o.detail);
     } catch (err) {
-      this.opts.state.setStep(def.id, 'failed', err instanceof Error ? err.message : String(err));
+      const msg = err instanceof Error ? err.message : String(err);
+      this.opts.state.setStep(def.id, 'failed', msg);
+      this.opts.onStep?.(def, 'failed', msg);
     } finally {
       clearTimeout(timer);
     }

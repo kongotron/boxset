@@ -14,8 +14,9 @@ export async function setArrAuth(c: Client, login: Login): Promise<string> {
   await c.put(`/config/host/${host.id}`, {
     ...host,
     authenticationMethod: 'forms',
-    // The dashboard and other containers talk from private addresses with the API key anyway.
-    authenticationRequired: 'disabledForLocalAddresses',
+    // Always ask for the login. "Not on local addresses" now also needs an Allowed Hosts
+    // list (Sonarr 4.0.20+), and apps talk to each other with API keys, which skip it.
+    authenticationRequired: 'enabled',
     username: login.username,
     password: login.password,
     passwordConfirmation: login.password,
@@ -35,6 +36,11 @@ export interface ArrPreset {
   mediaManagement?: Obj;
   delayProfiles?: Obj[];
   releaseProfiles?: Obj[];
+}
+
+/** Lidarr's built-in "None" metadata profile cannot be created or edited; never import it. */
+export function importableMetadataProfiles(preset: ArrPreset): Obj[] {
+  return (preset.metadataProfiles ?? []).filter((p) => lower(p.name) !== 'none');
 }
 
 /** Imports a preset bundle. Everything is matched by name, so running it again updates in place. */
@@ -83,14 +89,15 @@ export async function importArrPreset(c: Client, preset: ArrPreset): Promise<str
     done.push(`${preset.qualityProfiles.length} quality profiles`);
   }
 
-  if (preset.metadataProfiles?.length) {
+  const metadataProfiles = importableMetadataProfiles(preset);
+  if (metadataProfiles.length) {
     const existing = await c.get<Obj[]>('/metadataprofile');
-    for (const p of preset.metadataProfiles) {
+    for (const p of metadataProfiles) {
       const match = existing.find((e) => lower(e.name) === lower(p.name));
       if (match) await c.put(`/metadataprofile/${match.id}`, { ...match, ...p, id: match.id });
       else await c.post('/metadataprofile', withoutId(p));
     }
-    done.push(`${preset.metadataProfiles.length} metadata profiles`);
+    done.push(`${metadataProfiles.length} metadata profiles`);
   }
 
   if (preset.naming) {

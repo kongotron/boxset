@@ -111,17 +111,15 @@ export function buildSteps(config: BoxConfig): StepDef[] {
     steps.push({
       id: 'qbittorrent-setup',
       app: 'qbittorrent',
-      title: 'qBittorrent: preferences and categories',
+      title: 'qBittorrent: download categories',
       deps: [],
       async run(ctx) {
         await ctx.waitForApp('qbittorrent');
         const q = new Qbit(internalUrl(ctx.config, 'qbittorrent'), ctx.secrets.apps.qbittorrent, ctx.fetch);
-        const preset = loadPreset<{ preferences?: Record<string, unknown> }>(ctx.paths, ctx.config, 'qbittorrent');
-        if (preset?.preferences) await q.setPreferences(preset.preferences);
         const cats = new Set<string>();
         for (const id of ctx.config.apps) for (const f of getApp(id).folders ?? []) if (f.downloads) cats.add(f.downloads);
         await q.ensureCategories([...cats].map((name) => ({ name, savePath: `/data/torrents/${name}` })));
-        return `Preferences applied; categories ${[...cats].join(', ') || 'none'}`;
+        return `Categories ${[...cats].join(', ') || 'none'}`;
       },
     });
   }
@@ -139,28 +137,11 @@ export function buildSteps(config: BoxConfig): StepDef[] {
         run: async (ctx) => setArrAuth(await arrClient(ctx, kind), login(ctx, kind)),
       },
       {
-        id: `${kind}-presets`,
-        app: kind,
-        title: `${name}: quality, formats and naming preferences`,
-        deps: [],
-        async run(ctx) {
-          const preset = loadPreset<ArrPreset>(ctx.paths, ctx.config, kind);
-          if (!preset) return `No ${ctx.config.presets} preset for ${name}`;
-          return importArrPreset(await arrClient(ctx, kind), preset);
-        },
-      },
-      {
         id: `${kind}-rootfolder`,
         app: kind,
         title: `${name}: library folder /data/media/${folder}`,
-        deps: kind === 'lidarr' ? ['lidarr-presets'] : [],
-        async run(ctx) {
-          const preset = loadPreset<ArrPreset>(ctx.paths, ctx.config, kind);
-          return ensureRootFolder(await arrClient(ctx, kind), kind, `/data/media/${folder}`, {
-            qualityProfile: preset?.defaultProfile,
-            metadataProfile: preset?.defaultMetadataProfile,
-          });
-        },
+        deps: [],
+        run: async (ctx) => ensureRootFolder(await arrClient(ctx, kind), kind, `/data/media/${folder}`),
       },
     );
     if (has('qbittorrent')) {
@@ -218,7 +199,7 @@ export function buildSteps(config: BoxConfig): StepDef[] {
           const c = await arrClient(ctx, 'prowlarr');
           const key = optional ? readApiKey(ctx.paths, id) : await ctx.apiKey(id);
           if (!key) {
-            return { status: 'manual', detail: `Turn on the API in ${getApp(id).name} (Settings), then press Retry here.` };
+            return { status: 'manual', detail: `Turn on the API in ${getApp(id).name} (Settings), then run the installer again.` };
           }
           const opts = { prowlarrUrl: internalUrl(ctx.config, 'prowlarr'), baseUrl: internalUrl(ctx.config, id), apiKey: key };
           if (!optional) {
@@ -228,24 +209,11 @@ export function buildSteps(config: BoxConfig): StepDef[] {
           try {
             return await ensureApplication(c, implementation, opts);
           } catch (err) {
-            return { status: 'manual', detail: `${getApp(id).name} did not accept the link yet (${err instanceof Error ? err.message : err}). Turn on its API, then press Retry.` };
+            return { status: 'manual', detail: `${getApp(id).name} did not accept the link yet (${err instanceof Error ? err.message : err}). Turn on its API, then run the installer again.` };
           }
         },
       });
     }
-    steps.push({
-      id: 'prowlarr-indexers',
-      app: 'prowlarr',
-      title: 'Prowlarr: add public indexers',
-      deps: has('flaresolverr') ? ['prowlarr-flaresolverr'] : [],
-      async run(ctx) {
-        const preset = loadPreset<{ indexers: IndexerPreset[] }>(ctx.paths, ctx.config, 'prowlarr');
-        if (!preset?.indexers?.length) return 'No indexers in the preset';
-        const c = await arrClient(ctx, 'prowlarr');
-        const tag = has('flaresolverr') ? await ensureTag(c, 'flaresolverr') : null;
-        return addIndexers(c, preset.indexers, tag);
-      },
-    });
   }
 
   if (has('bazarr')) {
@@ -261,7 +229,7 @@ export function buildSteps(config: BoxConfig): StepDef[] {
         const link = async (id: string) =>
           has(id) ? { ...hostPort(internalUrl(ctx.config, id)), apiKey: await ctx.apiKey(id) } : undefined;
         return wireBazarr(c, {
-          preset: loadPreset<BazarrPreset>(ctx.paths, ctx.config, 'bazarr') ?? { languages: ['en'] },
+          preset: { languages: ['en'] },
           login: login(ctx, 'bazarr'),
           sonarr: await link('sonarr'),
           radarr: await link('radarr'),
@@ -289,6 +257,81 @@ export function buildSteps(config: BoxConfig): StepDef[] {
   return steps;
 }
 
+/**
+ * Our preferences and tweaks (the optional last question in the installer): quality
+ * profiles, formats and naming, qBittorrent preferences, public indexers, Bazarr providers
+ * and sync. Read from the presets folder (the unpacked preferences zip).
+ */
+export function preferenceSteps(config: BoxConfig): StepDef[] {
+  const has = (id: string) => config.apps.includes(id);
+  const steps: StepDef[] = [];
+  for (const kind of ['sonarr', 'radarr', 'lidarr'] as const) {
+    if (!has(kind)) continue;
+    const name = getApp(kind).name;
+    steps.push({
+      id: `${kind}-presets`,
+      app: kind,
+      title: `${name}: quality profiles, formats and naming`,
+      deps: [],
+      async run(ctx) {
+        const preset = loadPreset<ArrPreset>(ctx.paths, ctx.config, kind);
+        if (!preset) return `No preferences for ${name} in this set`;
+        return importArrPreset(await arrClient(ctx, kind), preset);
+      },
+    });
+  }
+  if (has('qbittorrent')) {
+    steps.push({
+      id: 'qbittorrent-preferences',
+      app: 'qbittorrent',
+      title: 'qBittorrent: preferences',
+      deps: [],
+      async run(ctx) {
+        const preset = loadPreset<{ preferences?: Record<string, unknown> }>(ctx.paths, ctx.config, 'qbittorrent');
+        if (!preset?.preferences) return 'No qBittorrent preferences in this set';
+        await ctx.waitForApp('qbittorrent');
+        const q = new Qbit(internalUrl(ctx.config, 'qbittorrent'), ctx.secrets.apps.qbittorrent, ctx.fetch);
+        await q.setPreferences(preset.preferences);
+        return `${Object.keys(preset.preferences).length} settings applied`;
+      },
+    });
+  }
+  if (has('prowlarr')) {
+    steps.push({
+      id: 'prowlarr-indexers',
+      app: 'prowlarr',
+      title: 'Prowlarr: add public indexers',
+      deps: [],
+      async run(ctx) {
+        const preset = loadPreset<{ indexers: IndexerPreset[] }>(ctx.paths, ctx.config, 'prowlarr');
+        if (!preset?.indexers?.length) return 'No indexers in this set';
+        const c = await arrClient(ctx, 'prowlarr');
+        const tag = has('flaresolverr') ? await ensureTag(c, 'flaresolverr') : null;
+        return addIndexers(c, preset.indexers, tag);
+      },
+    });
+  }
+  if (has('bazarr')) {
+    steps.push({
+      id: 'bazarr-preferences',
+      app: 'bazarr',
+      title: 'Bazarr: subtitle providers and sync',
+      deps: [],
+      async run(ctx) {
+        const preset = loadPreset<BazarrPreset>(ctx.paths, ctx.config, 'bazarr');
+        if (!preset) return 'No Bazarr preferences in this set';
+        await ctx.waitForApp('bazarr');
+        const key = await ctx.apiKey('bazarr');
+        const c = client(internalUrl(ctx.config, 'bazarr'), { headers: { 'X-API-KEY': key } }, ctx.fetch);
+        const link = async (id: string) =>
+          has(id) ? { ...hostPort(internalUrl(ctx.config, id)), apiKey: await ctx.apiKey(id) } : undefined;
+        return wireBazarr(c, { preset, login: login(ctx, 'bazarr'), sonarr: await link('sonarr'), radarr: await link('radarr') });
+      },
+    });
+  }
+  return steps;
+}
+
 function manualSteps(config: BoxConfig): StepDef[] {
   const has = (id: string) => config.apps.includes(id);
   const out: StepDef[] = [];
@@ -300,21 +343,15 @@ function manualSteps(config: BoxConfig): StepDef[] {
     .map((id) => `${getApp(id).name}: ${internalUrl(config, id)} (API key in ${getApp(id).name} > Settings > General)`)
     .join('; ');
 
-  if (has('plex')) {
-    manual('plex', 'Plex: link to your Plex account', `${getApp('plex').manualSteps} Then add libraries for the folders under /data/media (TV: /data/media/tv, Films: /data/media/movies).`);
-  }
   if (has('seerr')) {
-    manual('seerr', 'Seerr: sign in and add Sonarr and Radarr', `${getApp('seerr').manualSteps} Server addresses to type in: ${arrLines}.`);
+    manual('seerr', 'Seerr', `${getApp('seerr').manualSteps} Under Settings > Services add ${arrLines}.`);
   }
   if (has('tautulli')) {
-    manual('tautulli', 'Tautulli: connect to Plex', 'Open Tautulli and sign in with your Plex account. Plex server address: host.docker.internal, port 32400.');
+    manual('tautulli', 'Tautulli', 'Open it and sign in with your Plex account. Plex server address: host.docker.internal, port 32400.');
   }
   if (has('mylar3')) {
-    manual('mylar3', 'Mylar3: ComicVine key and folders', `${getApp('mylar3').manualSteps} Comics folder: /data/media/comics. Download client: qBittorrent at ${internalUrl(config, 'qbittorrent')}, category comics.`);
+    manual('mylar3', 'Mylar3', getApp('mylar3').manualSteps ?? '');
   }
-  if (has('lazylibrarian')) {
-    manual('lazylibrarian', 'LazyLibrarian: folders and download client', `In LazyLibrarian settings set the eBook folder to /data/media/books, audiobooks to /data/media/audiobooks, add qBittorrent at ${internalUrl(config, 'qbittorrent')} (category books) and turn on the API.`);
-  }
-  if (has('tdarr')) manual('tdarr', 'Tdarr: add a library and a flow', getApp('tdarr').manualSteps ?? '');
+  if (has('tdarr')) manual('tdarr', 'Tdarr', getApp('tdarr').manualSteps ?? '');
   return out;
 }

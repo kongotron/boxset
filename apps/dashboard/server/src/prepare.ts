@@ -120,6 +120,8 @@ export function prepareFolders(
   }
   const keyOf = (id: string) => opts.apiKeys?.[id] ?? '';
   seed('recyclarr', 'recyclarr.yml', () => recyclarrYml(config, keyOf), 0o600);
+  if (keyOf('lazylibrarian')) seed('lazylibrarian', 'config.ini', () => lazyLibrarianIni(config, keyOf('lazylibrarian')), 0o600);
+  if (keyOf('mylar3')) seed('mylar3', 'mylar/config.ini', () => mylarIni(config, keyOf('mylar3')), 0o600);
   seed('qbit_manage', 'config.yml', () => qbitManageYml(config, secrets.apps.qbittorrent), 0o600);
 
   if (config.apps.includes('qbittorrent')) {
@@ -187,7 +189,7 @@ export function arrConfigXml(port: number, apiKey: string): string {
     '  <BindAddress>*</BindAddress>',
     '  <UrlBase></UrlBase>',
     '  <AuthenticationMethod>Forms</AuthenticationMethod>',
-    '  <AuthenticationRequired>DisabledForLocalAddresses</AuthenticationRequired>',
+    '  <AuthenticationRequired>Enabled</AuthenticationRequired>',
     '  <LaunchBrowser>False</LaunchBrowser>',
     '  <AnalyticsEnabled>False</AnalyticsEnabled>',
     '  <LogLevel>info</LogLevel>',
@@ -230,4 +232,29 @@ export function qbitManageYml(config: BoxConfig, login: Login | undefined): stri
     ...['tv', 'movies', 'music', 'books', 'comics'].map((c) => `  ${c}: /data/torrents/${c}`),
     '',
   ].join('\n');
+}
+
+// LazyLibrarian and Mylar3 read config.ini on start and fill in everything not listed.
+// Their API is off by default, which stops Prowlarr linking to them; qBittorrent lets the
+// boxset network in without a login (AuthSubnetWhitelist), so no password is needed here.
+function qbitHostPort(config: BoxConfig): { host: string; port: string } {
+  const u = new URL(internalUrl(config, 'qbittorrent'));
+  return { host: u.hostname, port: u.port };
+}
+
+export function lazyLibrarianIni(config: BoxConfig, apiKey: string): string {
+  const lines = ['[GENERAL]', 'ebook_dir = /data/media/books', 'audio_dir = /data/media/audiobooks', 'download_dir = /data/torrents/books', '', '[API]', 'api_enabled = True', `api_key = ${apiKey}`, ''];
+  if (config.apps.includes('qbittorrent')) {
+    const q = qbitHostPort(config);
+    lines.push('[TORRENT]', 'tor_downloader_qbittorrent = True', '', '[QBITTORRENT]', `qbittorrent_host = ${q.host}`, `qbittorrent_port = ${q.port}`, 'qbittorrent_noauth = True', 'qbittorrent_label = books', '');
+  }
+  return lines.join('\n');
+}
+
+export function mylarIni(config: BoxConfig, apiKey: string): string {
+  const lines = ['[General]', 'destination_dir = /data/media/comics', '', '[API]', 'api_enabled = True', `api_key = ${apiKey}`, ''];
+  if (config.apps.includes('qbittorrent')) {
+    lines.push('[Client]', 'torrent_downloader = 5', '', '[Torrents]', 'enable_torrents = True', '', '[qBittorrent]', `qbittorrent_host = ${internalUrl(config, 'qbittorrent')}`, 'qbittorrent_label = comics', 'qbittorrent_loadaction = default', '');
+  }
+  return lines.join('\n');
 }

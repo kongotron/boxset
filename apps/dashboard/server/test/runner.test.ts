@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { StateStore } from '../src/state.ts';
 import { Wiring } from '../src/wiring/runner.ts';
-import { buildSteps, type StepDef, type WireContext } from '../src/wiring/steps.ts';
+import { buildSteps, preferenceSteps, type StepDef, type WireContext } from '../src/wiring/steps.ts';
 import { tempInstall } from './helpers.ts';
 
 function wiring(steps: StepDef[]) {
@@ -66,7 +66,10 @@ describe('wiring runner', () => {
   it('builds a checklist for the default apps', () => {
     const { config } = tempInstall();
     const ids = buildSteps(config).map((s) => s.id);
-    expect(ids).toEqual(expect.arrayContaining(['qbittorrent-setup', 'sonarr-auth', 'sonarr-presets', 'sonarr-rootfolder', 'sonarr-downloadclient', 'radarr-downloadclient', 'prowlarr-flaresolverr', 'prowlarr-app-sonarr', 'prowlarr-indexers', 'bazarr-setup', 'plex-manual']));
+    expect(ids).toEqual(expect.arrayContaining(['qbittorrent-setup', 'sonarr-auth', 'sonarr-rootfolder', 'sonarr-downloadclient', 'radarr-downloadclient', 'prowlarr-flaresolverr', 'prowlarr-app-sonarr', 'bazarr-setup']));
+    // Our preferences are a separate, optional pass.
+    for (const p of ['sonarr-presets', 'prowlarr-indexers', 'qbittorrent-preferences', 'bazarr-preferences']) expect(ids).not.toContain(p);
+    expect(preferenceSteps(config).map((s) => s.id)).toEqual(['sonarr-presets', 'radarr-presets', 'qbittorrent-preferences', 'prowlarr-indexers', 'bazarr-preferences']);
     expect(ids).not.toContain('lidarr-auth');
     const all = buildSteps({ ...config, apps: [...config.apps.filter((a) => a !== 'plex'), 'jellyfin', 'lidarr', 'mylar3', 'lazylibrarian', 'seerr'] });
     const known = new Set(all.map((s) => s.id));

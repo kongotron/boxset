@@ -3,11 +3,19 @@ import { mkdirSync } from 'node:fs';
 import { createApi } from './api.ts';
 import { Box, VERSION } from './box.ts';
 import { getPaths } from './paths.ts';
-import { prepare } from './prepare.ts';
+import { prepare, readConfig } from './prepare.ts';
+import { readSecrets } from './secrets.ts';
+import { StateStore } from './state.ts';
+import { Wiring } from './wiring/runner.ts';
+import { buildSteps, createContext, preferenceSteps, type StepDef } from './wiring/steps.ts';
 
 const USAGE = `boxset ${VERSION}
 
   boxset prepare   write compose.yaml, folders and first-start app config (run by the installer)
+  boxset wire [--preferences]
+                   connect the apps to each other, or (--preferences) apply the preferences in
+                   BOXSET_PRESETS. One line per step on stdout: STEP<tab>status<tab>app<tab>title<tab>detail.
+                   BOXSET_NOT_STARTED=id,id lists apps that were not started (their steps fail fast).
   boxset serve     run the dashboard (default)
 
 Environment: BOXSET_DIR (install folder), BOXSET_PUID/BOXSET_PGID, BOXSET_PASSWORD (prepare),
@@ -25,7 +33,7 @@ async function main(argv: string[]): Promise<number> {
         pgid: int(process.env.BOXSET_PGID),
         password: process.env.BOXSET_PASSWORD || process.env.ADMIN_PASSWORD || undefined,
         apiKeys: Object.fromEntries(
-          ['sonarr', 'radarr', 'lidarr', 'prowlarr']
+          ['sonarr', 'radarr', 'lidarr', 'prowlarr', 'lazylibrarian', 'mylar3']
             .map((id) => [id, process.env[`${id.toUpperCase()}_API_KEY`] ?? ''])
             .filter(([, k]) => /^[0-9a-f]{32}$/.test(k)),
         ),
@@ -37,6 +45,35 @@ async function main(argv: string[]): Promise<number> {
       console.error(`prepare failed: ${err instanceof Error ? err.message : err}`);
       return 1;
     }
+  }
+
+  if (cmd === 'wire') {
+    const prefs = argv.includes('--preferences');
+    const config = readConfig(paths);
+    const notStarted = new Set((process.env.BOXSET_NOT_STARTED ?? '').split(',').filter(Boolean));
+    const state = new StateStore(paths.state);
+    const steps = (c: typeof config): StepDef[] =>
+      (prefs ? preferenceSteps(c) : buildSteps(c)).map((d) =>
+        notStarted.has(d.app)
+          ? { ...d, run: async () => { throw new Error('not started yet (fill in the VPN details and run the installer again)'); } }
+          : d,
+      );
+    const line = (status: string, d: StepDef, detail = '') =>
+      console.log(['STEP', status, d.app, d.title, detail.replace(/\s+/g, ' ')].join('\t'));
+    const wiring = new Wiring({
+      state,
+      steps,
+      config: () => config,
+      context: (c) => createContext(paths, c, readSecrets(paths.secrets), { timeoutMs: 5 * 60_000 }),
+      onStep: (d, status, detail) => line(status, d, detail),
+    });
+    // Every step is an idempotent "make sure": run them all again each time.
+    for (const s of wiring.list()) state.setStep(s.id, 'pending');
+    await wiring.kick();
+    // Steps never reached because something they need failed.
+    for (const s of wiring.list()) if (s.status === 'pending') line('blocked', { app: s.app, title: s.title } as StepDef, s.detail ?? '');
+    const failed = wiring.list().filter((s) => s.status === 'failed').length;
+    return failed ? 2 : 0;
   }
 
   if (cmd === 'serve') {

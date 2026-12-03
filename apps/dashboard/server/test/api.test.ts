@@ -57,7 +57,7 @@ describe('auth', () => {
     expect(overview.setup.total).toBeGreaterThan(5);
 
     const setup = await (await api.request('/api/setup', { headers })).json();
-    expect(setup.steps.map((s: { id: string }) => s.id)).toEqual(expect.arrayContaining(['sonarr-auth', 'prowlarr-indexers', 'qbittorrent-setup', 'plex-manual']));
+    expect(setup.steps.map((s: { id: string }) => s.id)).toEqual(expect.arrayContaining(['sonarr-auth', 'prowlarr-app-sonarr', 'qbittorrent-setup', 'bazarr-setup']));
     expect(setup.steps[0]).toMatchObject({ status: 'pending' });
 
     const creds = await (await api.request('/api/credentials', { headers: { ...headers, host: 'box.lan:8484' } })).json();

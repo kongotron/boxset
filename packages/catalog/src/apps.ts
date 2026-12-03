@@ -165,7 +165,7 @@ export const APPS: AppDef[] = [
     userEnv: 'none',
     configPath: '/app/config',
     env: () => ({ PORT: '5055' }),
-    manualSteps: 'Open Seerr once and sign in with your Plex or Jellyfin account; the dashboard links it to Sonarr and Radarr.',
+    manualSteps: 'Open it and sign in with your Plex or Jellyfin account.',
   },
   {
     id: 'tautulli',

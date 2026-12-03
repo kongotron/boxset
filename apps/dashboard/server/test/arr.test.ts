@@ -2,12 +2,20 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { client } from '../src/http.ts';
-import { buildQualityProfile, ensureQbitClient, ensureRootFolder, importArrPreset, setArrAuth, type ArrPreset } from '../src/wiring/arr.ts';
+import { buildQualityProfile, ensureQbitClient, ensureRootFolder, importArrPreset, importableMetadataProfiles, setArrAuth, type ArrPreset } from '../src/wiring/arr.ts';
 import { fakeArr } from './fake-arr.ts';
 
 const sonarrPreset = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../../presets/boxset-default/sonarr.json'), 'utf8')) as ArrPreset;
 
 describe('arr preset import', () => {
+  it('never imports Lidarr\'s reserved None metadata profile (the shipped preset has one)', () => {
+    const lidarr = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../../presets/boxset-default/lidarr.json'), 'utf8')) as ArrPreset;
+    expect(lidarr.metadataProfiles?.some((p) => p.name === 'None')).toBe(true);
+    const names = importableMetadataProfiles(lidarr).map((p) => p.name);
+    expect(names).not.toContain('None');
+    expect(names.length).toBe((lidarr.metadataProfiles?.length ?? 0) - 1);
+  });
+
   it('maps custom format names in profiles to this install\'s ids', () => {
     const body = buildQualityProfile(
       { name: 'P', formatItems: [{ name: 'Junk', score: -10000 }, { name: 'Gone', score: 5 }] },
@@ -57,7 +65,7 @@ describe('arr preset import', () => {
     const arr = fakeArr();
     const c = client('http://sonarr:8989/api/v3', {}, arr.fetch);
     await setArrAuth(c, { username: 'admin', password: 'pw' });
-    expect(arr.db.host).toMatchObject({ authenticationMethod: 'forms', authenticationRequired: 'disabledForLocalAddresses', username: 'admin', password: 'pw', passwordConfirmation: 'pw' });
+    expect(arr.db.host).toMatchObject({ authenticationMethod: 'forms', authenticationRequired: 'enabled', username: 'admin', password: 'pw', passwordConfirmation: 'pw' });
 
     await ensureRootFolder(c, 'sonarr', '/data/media/tv');
     await ensureRootFolder(c, 'sonarr', '/data/media/tv/');
