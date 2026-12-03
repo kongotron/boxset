@@ -450,6 +450,2799 @@
           ]
         }
       ]
+    },
+    {
+      "name": "BR-DISK",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "BR-DISK",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": true,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(?!.*\\b((?<!HD[._ -]|HD)DVD|BDRip|MKV|XviD|WMV|d3g|(BD)?REMUX|^(?=.*1080p)(?=.*HEVC)|[xh][-_. ]?26[45]|German.*[DM]L|((?<=\\d{4}).*German.*([DM]L)?)(?=.*\\b(AVC|HEVC|VC[-_. ]?1|MVC|MPEG[-_. ]?2)\\b))\\b)(((?=.*\\b(Blu[-_. ]?ray|BD|HD[-_. ]?DVD)\\b)(?=.*\\b(AVC|HEVC|VC[-_. ]?1|MVC|MPEG[-_. ]?2|BDMV|ISO)\\b))|^((?=.*\\b(((?=.*\\b((.*_)?COMPLETE.*|Dis[ck])\\b)(?=.*(Blu[-_. ]?ray|HD[-_. ]?DVD)))|3D[-_. ]?BD|BR[-_. ]?DISK|Full[-_. ]?Blu[-_. ]?ray|^((?=.*((BD|UHD)[-_. ]?(25|50|66|100|ISO)))))))).*",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LQ",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "126811",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(126811)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "24xHD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(24xHD)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "41RGB",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(41RGB)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "4K4U",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(4K4U)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "AOC",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(AOC)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "AROMA",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(AROMA)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "aXXo",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(aXXo)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "AZAZE",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(AZAZE)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "BARC0DE",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(BARC0DE)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "BAUCKLEY",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(BAUCKLEY)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "BdC",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(BdC)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "beAst",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(beAst)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "BTM",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(BTM)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "C1NEM4",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(C1NEM4)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "C4K",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(C4K)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "CDDHD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(CDDHD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "CHAOS",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(CHAOS)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "CHD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(CHD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "CiNE",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(CiNE)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "CLEANUP",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(CLEANUP)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "COLLECTiVE",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(COLLECTiVE)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "CREATiVE24",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(CREATiVE24)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "CrEwSaDe",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(CrEwSaDe)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "CTFOH",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(CTFOH)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "d3g",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(d3g)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "DDR",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(DDR)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "DNL",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(DNL)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "DRX",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(DRX)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "E",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(E)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "EPiC",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(EPiC)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "EuReKA",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(EuReKA)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "FaNGDiNG0",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(FaNGDiNG0)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Feranki1980",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(Feranki1980)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "FGT",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(FGT)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "FMD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(FMD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "FRDS",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(FRDS)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "FS",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(FS)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "FZHD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(FZHD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "GalaxyRG",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(GalaxyRG)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "GHD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(GHD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "GPTHD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(GPTHD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "HDHUB4U",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(HDHUB4U)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "HDS",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(10bit-)?HDS$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "HDT",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(HDT)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "HDTime",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(HDTime)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "HDWinG",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(HDWinG)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "iNTENSO",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(iNTENSO)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "iPlanet",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(iPlanet)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "iVy",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(iVy)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "jennaortega",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(jennaortega(UHD)?)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "JFF",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(JFF)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "KC",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(KC)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "KiNGDOM",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(KiNGDOM)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "KIRA",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(KIRA)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "L0SERNIGHT",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(L0SERNIGHT)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "LAMA",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(LAMA)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Leffe",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(Leffe)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Liber8",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(Liber8)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "LiGaS",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(LiGaS)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "LUCY",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(LUCY)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "MarkII",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(MarkII)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "MeGusta",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(MeGusta)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Mesc",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(Mesc)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "mHD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(mHD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "mSD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(mSD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "MTeam",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(MTeam|MT)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "MySiLU",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(MySiLU)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "NhaNc3",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(NhaNc3)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "nHD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(nHD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "nikt0",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(nikt0)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "NoGroup",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "NoGr(ou)?p",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "nSD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(nSD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "OFT",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(OFT)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Pahe",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "Pahe(\\.(ph|in))?\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "PATOMiEL",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(PATOMiEL)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "PRODJi",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(PRODJi)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "PSA",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(PSA)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "PTNK",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(PTNK)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "RARBG",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(RARBG)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "RBB",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(RBB)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "RDN",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(RDN)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "RiffTrax",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(Rifftrax)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "RU4HD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(RU4HD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "SANTi",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(SANTi)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(Scene)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "SHD",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(SHD)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "ShieldBearer",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(ShieldBearer)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "STUTTERSHIT",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(STUTTERSHIT)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "SUNSCREEN",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(SUNSCREEN)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "SyncUP",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(SyncUP)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "TBS",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(TBS)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "TEKNO3D",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(TEKNO3D)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Tigole",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(Tigole)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "TIKO",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(TIKO)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "VISIONPLUSHDR",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(VISIONPLUSHDR(-X|1000)?)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "WAF",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(WAF)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "WiKi",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(WiKi)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "x0r",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(x0r)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "YIFY",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(YIFY)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "YTS",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(YTS(.(MX|LT|AG))?)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Zeus",
+          "implementation": "ReleaseGroupSpecification",
+          "implementationName": "Release Group",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(Zeus)$",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LQ (Release Title)",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "1XBET",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(1XBET)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "BEN THE MEN",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(BEN[ ._-]THE[ ._-]MEN)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "D3US",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "(-D3US|D3US-)",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "EVO (no WEBDL)",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "(?<!\\bweb[ ._-]?(dl|rip)?\\b.*)-(EVO)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Feranki1980",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(Feranki1980)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "GalaxyRG",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(GalaxyRG)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "HHWEB (No MA)",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(?!.*\\bMA\\b.*\\bWEB-?DL\\b).*\\b(HHWEB)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "jennaortega",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "(?<!-)\\b(jennaortega(UHD)?)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "PiRaTeS (no WEBDL)",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "(?<!\\bweb[ ._-]?(dl|rip)?\\b.*)-(PiRaTeS)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "R&H",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(R&H)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "READ NOTE",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(READ(\\s|\\.)+NOTE)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "SiCFoI + CM4v",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "^(?=.*\\b(CMv4)\\b).*\\b(SiCFoI)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "SWTYBLZ",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(SWTYBLZ)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "TeeWee",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(TeeWee)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "TEKNO3D",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(TEKNO3D)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "UnKn0wn (NoRemux)",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "(?<!\\b(remux).*?)\\b(unkn0wn)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Will1869",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(Will1869)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3D",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "3D",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "(?<=\\b[12]\\d{3}\\b).*(\\b|_)(3d|[fh]?sbs|half[ ._-]ou)(\\b|_)",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "BluRay3D",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(BluRay3D)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "BD3D",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(BD3D)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Extras",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "Extras",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": true,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "(?<=\\b[12]\\d{3}\\b).*\\b(Extras|Bonus|Extended[ ._-]Clip)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Upscaled",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "AI Upscales",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "(?<=\\b[12]\\d{3}\\b)(?=.*\\b(HEVC)\\b)(?=.*\\b(AI)\\b)",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "AIUS",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(AIUS)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "GuyZo",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(GuyZo|BR-GuyZo)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Regrade",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b((Upscale)?Re-?graded?)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "RW",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(RW)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "TheUpscaler",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "\\b(The[ ._-]?Upscaler)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        },
+        {
+          "name": "Upscaled",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": false,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "(?<=\\b[12]\\d{3}\\b).*\\b(AI[ ._-]?(Enhanced?|Remaster(ed)?)|UPS(UHD)?|Upscaled?([ ._-]?UHD)?|UpRez)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sing-Along Versions",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "Sing-Along",
+          "implementation": "ReleaseTitleSpecification",
+          "implementationName": "Release Title",
+          "infoLink": "https://wiki.servarr.com/radarr/settings#custom-formats-2",
+          "negate": false,
+          "required": true,
+          "fields": [
+            {
+              "order": 0,
+              "name": "value",
+              "label": "Regular Expression",
+              "helpText": "Custom Format RegEx is Case Insensitive",
+              "value": "(?<=\\b[12]\\d{3}\\b).*\\b(Sing[-_. ]Along)\\b",
+              "type": "textbox",
+              "advanced": false,
+              "privacy": "normal",
+              "isFloat": false
+            }
+          ]
+        }
+      ]
     }
   ],
   "qualityProfiles": [
@@ -821,6 +3614,34 @@
       "cutoffFormatScore": 0,
       "minUpgradeFormatScore": 1,
       "formatItems": [
+        {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
         {
           "name": "Junk / Executable Files",
           "score": -10000
@@ -1200,6 +4021,34 @@
       "minUpgradeFormatScore": 1,
       "formatItems": [
         {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
+        {
           "name": "Junk / Executable Files",
           "score": -10000
         }
@@ -1577,6 +4426,34 @@
       "cutoffFormatScore": 0,
       "minUpgradeFormatScore": 1,
       "formatItems": [
+        {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
         {
           "name": "Junk / Executable Files",
           "score": -10000
@@ -1956,6 +4833,34 @@
       "minUpgradeFormatScore": 1,
       "formatItems": [
         {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
+        {
           "name": "Junk / Executable Files",
           "score": -10000
         }
@@ -2333,6 +5238,34 @@
       "cutoffFormatScore": 0,
       "minUpgradeFormatScore": 1,
       "formatItems": [
+        {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
         {
           "name": "Junk / Executable Files",
           "score": -10000
@@ -2712,6 +5645,34 @@
       "minUpgradeFormatScore": 1,
       "formatItems": [
         {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
+        {
           "name": "Junk / Executable Files",
           "score": -10000
         }
@@ -3089,6 +6050,34 @@
       "cutoffFormatScore": 0,
       "minUpgradeFormatScore": 1,
       "formatItems": [
+        {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
         {
           "name": "Junk / Executable Files",
           "score": -10000
@@ -3468,6 +6457,34 @@
       "minUpgradeFormatScore": 1,
       "formatItems": [
         {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
+        {
           "name": "Junk / Executable Files",
           "score": -10000
         }
@@ -3845,6 +6862,34 @@
       "cutoffFormatScore": 0,
       "minUpgradeFormatScore": 1,
       "formatItems": [
+        {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
         {
           "name": "Junk / Executable Files",
           "score": -10000
@@ -4224,6 +7269,34 @@
       "minUpgradeFormatScore": 1,
       "formatItems": [
         {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
+        {
           "name": "Junk / Executable Files",
           "score": -10000
         }
@@ -4601,6 +7674,34 @@
       "cutoffFormatScore": 0,
       "minUpgradeFormatScore": 1,
       "formatItems": [
+        {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
         {
           "name": "Junk / Executable Files",
           "score": -10000
@@ -4980,6 +8081,34 @@
       "minUpgradeFormatScore": 1,
       "formatItems": [
         {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
+        {
           "name": "Junk / Executable Files",
           "score": -10000
         }
@@ -5357,6 +8486,34 @@
       "cutoffFormatScore": 0,
       "minUpgradeFormatScore": 1,
       "formatItems": [
+        {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
         {
           "name": "Junk / Executable Files",
           "score": -10000
@@ -5736,6 +8893,34 @@
       "minUpgradeFormatScore": 1,
       "formatItems": [
         {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
+        {
           "name": "Junk / Executable Files",
           "score": -10000
         }
@@ -6113,6 +9298,34 @@
       "cutoffFormatScore": 0,
       "minUpgradeFormatScore": 1,
       "formatItems": [
+        {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
         {
           "name": "Junk / Executable Files",
           "score": -10000
@@ -6492,6 +9705,34 @@
       "minUpgradeFormatScore": 1,
       "formatItems": [
         {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
+        {
           "name": "Junk / Executable Files",
           "score": -10000
         }
@@ -6869,6 +10110,34 @@
       "cutoffFormatScore": 0,
       "minUpgradeFormatScore": 1,
       "formatItems": [
+        {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
         {
           "name": "Junk / Executable Files",
           "score": -10000
@@ -7248,6 +10517,34 @@
       "minUpgradeFormatScore": 1,
       "formatItems": [
         {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
+        {
           "name": "Junk / Executable Files",
           "score": -10000
         }
@@ -7625,6 +10922,34 @@
       "cutoffFormatScore": 0,
       "minUpgradeFormatScore": 1,
       "formatItems": [
+        {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
         {
           "name": "Junk / Executable Files",
           "score": -10000
@@ -8004,6 +11329,34 @@
       "minUpgradeFormatScore": 1,
       "formatItems": [
         {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
+        {
           "name": "Junk / Executable Files",
           "score": -10000
         }
@@ -8381,6 +11734,34 @@
       "cutoffFormatScore": 0,
       "minUpgradeFormatScore": 1,
       "formatItems": [
+        {
+          "name": "BR-DISK",
+          "score": -10000
+        },
+        {
+          "name": "LQ",
+          "score": -10000
+        },
+        {
+          "name": "LQ (Release Title)",
+          "score": -10000
+        },
+        {
+          "name": "3D",
+          "score": -10000
+        },
+        {
+          "name": "Extras",
+          "score": -10000
+        },
+        {
+          "name": "Upscaled",
+          "score": -10000
+        },
+        {
+          "name": "Sing-Along Versions",
+          "score": -10000
+        },
         {
           "name": "Junk / Executable Files",
           "score": -10000

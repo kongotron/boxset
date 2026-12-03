@@ -1137,9 +1137,31 @@ import_preferences() {
     has_app prowlarr && MANUAL+=("Prowlarr: add the indexers (sites) you want to search; it passes them to the other apps.")
     return
   fi
-  # TODO(part 5): download boxset-preferences.zip from the latest release into
-  # BOXSET_PRESETS_DIR; until then the setup tool uses the set built into its image.
+  if [ "$DRY_RUN" = 1 ]; then info "would download boxset-preferences.zip and apply it"; return; fi
+  download_preferences
   print_steps < <(setup_run --net wire --preferences 2>&1 || true)
+}
+
+PREFERENCES_URL=${BOXSET_PREFERENCES_URL:-https://github.com/kongotron/boxset/releases/download/preferences/boxset-preferences.zip}
+# Fetch and check the preferences zip, unpack it to $INSTALL_DIR/preferences and point the
+# setup tool at it. Falls back to the set built into the setup tool if anything goes wrong.
+download_preferences() {
+  local tmp want got dir=$INSTALL_DIR/preferences
+  tmp=$(mktemp -d)
+  command -v unzip >/dev/null 2>&1 || apt_install unzip >/dev/null
+  if curl -fsSL -m 120 -o "$tmp/p.zip" "$PREFERENCES_URL" && curl -fsSL -m 30 -o "$tmp/p.sha256" "$PREFERENCES_URL.sha256"; then
+    want=$(cut -d' ' -f1 "$tmp/p.sha256"); got=$(sha256sum "$tmp/p.zip" | cut -d' ' -f1)
+    if [ "$want" = "$got" ] && rm -rf "$dir.new" && unzip -q "$tmp/p.zip" -d "$dir.new" && [ -f "$dir.new/boxset-default/manifest.json" ]; then
+      rm -rf "$dir" && mv "$dir.new" "$dir"
+      BOXSET_PRESETS_DIR=$dir
+      ok "Downloaded our preferences (exported $(jq -r '.exported // "?"' "$dir/boxset-default/manifest.json"))"
+    else
+      warn "The preferences download did not check out; using the copy built into boxset instead."
+    fi
+  else
+    warn "Could not download the preferences; using the copy built into boxset instead."
+  fi
+  rm -rf "$tmp" "$dir.new"
 }
 
 finish() {

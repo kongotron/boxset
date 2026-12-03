@@ -1,11 +1,6 @@
 {
   "indexers": [
     {
-      "name": "1337x",
-      "definitionName": "1337x",
-      "needsFlareSolverr": true
-    },
-    {
       "name": "Bangumi Moe",
       "definitionName": "bangumi-moe",
       "needsFlareSolverr": false

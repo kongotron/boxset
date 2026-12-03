@@ -1,3 +1,6 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
@@ -133,5 +136,20 @@ describe('encodeConfig', () => {
   it('round trips', () => {
     const c = everything();
     expect(decodeConfig(encodeConfig(c))).toEqual(c);
+  });
+});
+
+describe('presets', () => {
+  // They are published (preferences zip, public repo): settings only, nothing that identifies
+  // the reference stack or gets anyone into it.
+  it('contain no addresses, keys, passwords or personal names', () => {
+    const dir = fileURLToPath(new URL('../../../presets/boxset-default/', import.meta.url));
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+      const text = readFileSync(join(dir, f), 'utf8');
+      expect(text, f).not.toMatch(/\b(192\.168|172\.(1[6-9]|2\d|3[01]))\.\d+\.\d+/);
+      expect(text, f).not.toMatch(/\b[0-9a-f]{32}\b/i);
+      expect(text, f).not.toMatch(/"(api_?key|apikey|password|passkey|token|cookie)"\s*:\s*"[^"]+"/i);
+      expect(text, f).not.toMatch(/howlin|damnserver|spud|micro1|kongotron/i);
+    }
   });
 });

@@ -5,7 +5,6 @@
   "general": {
     "enabled_providers": [
       "embeddedsubtitles",
-      "podnapisi",
       "gestdown",
       "yifysubtitles"
     ],

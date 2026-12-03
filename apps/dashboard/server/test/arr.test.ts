@@ -40,9 +40,11 @@ describe('arr preset import', () => {
 
     const junk = arr.db.customformat.find((f) => f.name === 'Junk / Executable Files')!;
     expect(junk.id).not.toBe(7);
+    expect(arr.db.customformat).toHaveLength(sonarrPreset.customFormats!.length + 1);
     expect(arr.db.qualityprofile.map((p) => p.name)).toEqual(expect.arrayContaining(sonarrPreset.qualityProfiles!.map((p) => p.name)));
     for (const p of arr.db.qualityprofile) {
-      expect(p.formatItems.map((f: { format: number }) => f.format).sort()).toEqual([7, junk.id].sort());
+      // Every profile scores every format on this install: the preset's ones plus the one already there.
+      expect(p.formatItems.map((f: { format: number }) => f.format).sort()).toEqual(arr.db.customformat.map((f) => f.id).sort());
     }
     const prefer = arr.db.qualityprofile.find((p) => p.name === 'Prefer - 1080')!;
     expect(prefer.formatItems.find((f: { format: number }) => f.format === junk.id).score).toBe(-10000);

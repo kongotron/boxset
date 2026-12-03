@@ -1,0 +1,38 @@
+name: preferences zip
+
+# Publishes presets/boxset-default as boxset-preferences.zip (+ .sha256) on the fixed
+# release "preferences", which the installer downloads when the user asks for our
+# preferences. Rebuilt whenever the presets change.
+on:
+  push:
+    branches: [main]
+    paths: ['presets/**', '.github/workflows/preferences.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build zip
+        run: |
+          cd presets
+          zip -qr -X ../boxset-preferences.zip boxset-default
+          cd ..
+          sha256sum boxset-preferences.zip > boxset-preferences.zip.sha256
+          unzip -l boxset-preferences.zip
+      - name: publish to the "preferences" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          exported=$(jq -r .exported presets/boxset-default/manifest.json)
+          notes="Preferences and tweaks the installer can import (quality profiles, formats, naming, qBittorrent, indexers, Bazarr). Exported ${exported} from commit ${GITHUB_SHA::7}."
+          if gh release view preferences >/dev/null 2>&1; then
+            gh release edit preferences --notes "$notes"
+          else
+            gh release create preferences --title "Preferences" --notes "$notes" --target "$GITHUB_SHA" --latest=false
+          fi
+          gh release upload preferences boxset-preferences.zip boxset-preferences.zip.sha256 --clobber

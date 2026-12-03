@@ -10,6 +10,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
+const NEEDS_OWN_SERVICE = new Set(['whisperai']);
+
 const [rawDir, outRoot] = process.argv.slice(2);
 if (!rawDir || !outRoot) {
   console.error('usage: build-presets.mjs <rawDir> <outDir>');
@@ -123,7 +125,9 @@ const bz = parse(readFileSync(join(rawDir, 'bazarr-config.yaml'), 'utf8'));
 write('bazarr.json', {
   languages: ['en'],
   general: {
-    enabled_providers: bz.general.enabled_providers,
+    // Providers that need a service of their own (whisperai = a local Whisper server) would
+    // only show as broken on a box without it.
+    enabled_providers: (bz.general.enabled_providers ?? []).filter((p) => !NEEDS_OWN_SERVICE.has(p)),
     adaptive_searching: bz.general.adaptive_searching,
     upgrade_subs: bz.general.upgrade_subs,
     embedded_subs_show_desired: bz.general.embedded_subs_show_desired,
