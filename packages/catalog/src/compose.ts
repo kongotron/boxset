@@ -4,6 +4,8 @@ import type { AppDef, BoxConfig } from './types.ts';
 
 type Service = Record<string, unknown>;
 
+const WATCHTOWER_LABEL = 'com.centurylinklabs.watchtower.enable';
+
 /**
  * compose.yaml for a resolved config. Host paths are absolute and written in full: the
  * setup container and jovi run `docker compose` with the install dir mounted at the same
@@ -62,6 +64,7 @@ function appService(app: AppDef, config: BoxConfig, root: string, data: string, 
   for (const [sub, target] of app.stateDirs ?? []) volumes.push(`${root}/config/${app.id}/${sub}:${target}`);
   if (app.mountsData) volumes.push(`${data}:/data`);
   for (const [sub, target] of app.dataMounts ?? []) volumes.push(`${data}/${sub}:${target}`);
+  for (const [host, target] of app.hostMounts ?? []) volumes.push(`${host}:${target}`);
 
   const svc: Service = {
     image: app.image,
@@ -77,6 +80,8 @@ function appService(app: AppDef, config: BoxConfig, root: string, data: string, 
     'boxset.app': app.id,
     ...(app.port ? { 'boxset.port': String(app.port) } : {}),
     ...(app.startAfterSetup ? { 'boxset.start-after-setup': 'true' } : {}),
+    // Watchtower runs in label-enable mode: only what is labelled here gets updated.
+    [WATCHTOWER_LABEL]: String(app.autoUpdate !== false),
     ...(viaVpn ? { 'boxset.vpn': 'true' } : {}),
   };
 
@@ -130,7 +135,9 @@ function gluetunService(config: BoxConfig, root: string, routed: Set<string>): S
       HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE: '{"auth":"apikey","apikey":"${GLUETUN_API_KEY}"}',
     },
     ports,
-    labels: { 'boxset.app': GLUETUN.id },
+    // Never auto-updated: recreating gluetun cuts off every app that shares its network
+    // until they are recreated too. Re-running the installer updates it safely.
+    labels: { 'boxset.app': GLUETUN.id, [WATCHTOWER_LABEL]: 'false' },
     networks: { [NETWORK.name]: { ipv4_address: ipOf(GLUETUN.id) } },
   };
 }

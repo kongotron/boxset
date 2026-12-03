@@ -66,6 +66,13 @@ export interface AppDef {
    * installer does not start it; wiring (or the user, via manualSteps) does once it is configured.
    */
   startAfterSetup?: boolean;
+  /** Host paths to mount as-is, [host path, container path] (e.g. the Docker socket). */
+  hostMounts?: Array<[string, string]>;
+  /**
+   * Watchtower updates every app nightly unless this is false. Set false (with the reason
+   * next to it) where an unattended update can break something.
+   */
+  autoUpdate?: boolean;
   /** Extra mounts, [host path relative to dataDir, container path]. */
   dataMounts?: Array<[string, string]>;
   /** Last octet on the boxset network. Fixed so VPN-routed apps can reach others by IP. */

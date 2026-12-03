@@ -105,6 +105,9 @@ export const APPS: AppDef[] = [
     vpnCapable: true,
     vpnDefault: true,
     api: { kind: 'qbittorrent' },
+    // Not auto-updated (same as the reference stack): major versions change the API that
+    // qbit_manage and the arrs use (qbit_manage supports up to 5.3.x).
+    autoUpdate: false,
     healthPath: '/api/v2/app/version',
     userEnv: 'linuxserver',
     mountsData: true,
@@ -283,6 +286,31 @@ export const APPS: AppDef[] = [
       nodeName: 'boxset',
     }),
     manualSteps: 'Tdarr does nothing until you add a library and a flow in its UI.',
+    // Not auto-updated (same as the reference stack): a new server version mid-transcode, or
+    // one that changes its flow format, can damage files it is working on.
+    autoUpdate: false,
+  },
+  {
+    id: 'watchtower',
+    name: 'Watchtower',
+    category: 'core',
+    description: 'Updates the apps to their latest versions every night at 3am and tidies up old downloads of them.',
+    image: 'ghcr.io/nicholas-fedor/watchtower:latest',
+    ip: 42,
+    homepage: 'https://watchtower.nickfedor.com',
+    default: true,
+    api: { kind: 'none' },
+    userEnv: 'none',
+    hostMounts: [['/var/run/docker.sock', '/var/run/docker.sock']],
+    // The maintained fork: the original containrrr image speaks a Docker API too old for
+    // Docker 29. Only containers labelled for it are touched, so the rest of the PC is left alone.
+    env: () => ({
+      WATCHTOWER_SCHEDULE: '0 0 3 * * *',
+      WATCHTOWER_LABEL_ENABLE: 'true',
+      WATCHTOWER_CLEANUP: 'true',
+      WATCHTOWER_TIMEOUT: '60s',
+      WATCHTOWER_INCLUDE_RESTARTING: 'true',
+    }),
   },
   {
     id: 'unpackerr',
@@ -371,7 +399,8 @@ export const APPS: AppDef[] = [
     userEnv: 'none',
     configPath: '/config',
     startAfterSetup: true,
-    env: () => ({ KOMETA_TIMES: '03:00' }),
+    // 04:30: after Watchtower (03:00) and outside Plex's 02:00-05:00 maintenance peak.
+    env: () => ({ KOMETA_TIMES: '04:30' }),
     manualSteps: 'Needs a free TMDb API key (themoviedb.org > Settings > API) in config.yml, then start it.',
   },
   {

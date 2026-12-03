@@ -93,6 +93,18 @@ describe('generateCompose', () => {
     expect(doc.services.dashboard).toBeUndefined();
   });
 
+  it('labels what Watchtower may update: not gluetun, not qBittorrent', () => {
+    const all = parse(generateCompose(resolveConfig({ ...c, apps: [...c.apps, 'watchtower'] })));
+    const label = (id: string) => all.services[id].labels['com.centurylinklabs.watchtower.enable'];
+    expect(label('sonarr')).toBe('true');
+    expect(label('watchtower')).toBe('true');
+    expect(label('qbittorrent')).toBe('false');
+    expect(label('gluetun')).toBe('false');
+    expect(all.services.watchtower.volumes).toContain('/var/run/docker.sock:/var/run/docker.sock');
+    expect(all.services.watchtower.environment.WATCHTOWER_LABEL_ENABLE).toBe('true');
+    expect(APPS.find((x) => x.id === 'watchtower')?.default).toBe(true);
+  });
+
   it('handles apps without a web port, different inside ports and user', () => {
     const all = parse(generateCompose(resolveConfig({ ...c, apps: [...c.apps, 'unpackerr', 'audiobookshelf', 'pinchflat', 'kometa'] })));
     expect(all.services.unpackerr.ports).toBeUndefined();
