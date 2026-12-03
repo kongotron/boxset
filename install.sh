@@ -13,7 +13,9 @@
 #
 # Everything is inside main(), called on the last line, so a half-downloaded script does
 # nothing at all.
-set -euo pipefail
+set -Eeuo pipefail
+# Never stop silently: say where, so a re-run or a bug report has something to go on.
+trap 'printf "\n\033[31mError: the installer stopped unexpectedly (line %s: %s).\033[0m\n   Running it again is safe. If it stops in the same place, send %s.\n" "$LINENO" "$BASH_COMMAND" "$LOG_FILE" >&2' ERR
 
 BOXSET_VERSION=0.1.0-dev
 INSTALL_DIR=/opt/boxset
@@ -1116,7 +1118,9 @@ plex_followup() {
   local prefs="$INSTALL_DIR/config/plex/Library/Application Support/Plex Media Server/Preferences.xml" token=''
   token=$(sed -n 's/.*PlexOnlineToken="\([^"]*\)".*/\1/p' "$prefs" 2>/dev/null || true)
   if [ -z "$token" ]; then
-    MANUAL+=("Plex: open http://${LAN_IP:-localhost}:32400/web, sign in, and add libraries for /data/media/tv and /data/media/movies.$(has_app plex-auto-languages && echo ' Then run the installer again so Plex Auto Languages can start.')")
+    local more=''
+    if has_app plex-auto-languages; then more=' Then run the installer again so Plex Auto Languages can start.'; fi
+    MANUAL+=("Plex: open http://${LAN_IP:-localhost}:32400/web, sign in, and add libraries for /data/media/tv and /data/media/movies.$more")
     return 0
   fi
   env_set PLEX_TOKEN "$token"

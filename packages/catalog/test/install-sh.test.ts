@@ -53,6 +53,15 @@ describe('install.sh', () => {
     expect(out).toBe(`A='plain=+/'\nB="it's \\"q\\" \\$x \\\\"\n`);
   });
 
+  it('finishes the Plex step when Plex Auto Languages is not installed (regression)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'boxset-plex-'));
+    writeFileSync(join(dir, 'boxset.json'), JSON.stringify({ apps: ['sonarr', 'plex'] }));
+    const out = sh(`INSTALL_DIR="${dir}"; plex_followup; echo "status=$?"; printf '%s\\n' "\${MANUAL[@]}"`);
+    expect(out).toContain('status=0');
+    expect(out).toMatch(/Plex: open http:\/\/.*:32400\/web/);
+    expect(out).not.toContain('Plex Auto Languages');
+  });
+
   describe('disk detection', () => {
     // A PC with: system disk (sda), a blank 2 TB disk (sdb), an unmounted ext4 partition
     // labelled Films (sdc1), a desktop-mounted exFAT stick (sdd1), a mounted data disk
