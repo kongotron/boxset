@@ -120,7 +120,10 @@ export function buildSteps(config: BoxConfig): StepDef[] {
         const cats = new Set<string>();
         for (const id of ctx.config.apps) for (const f of getApp(id).folders ?? []) if (f.downloads) cats.add(f.downloads);
         await q.ensureCategories([...cats].map((name) => ({ name, savePath: `/data/torrents/${name}` })));
-        return `Categories ${[...cats].join(', ') || 'none'}`;
+        // Unfinished downloads in their own folder, so apps that watch a category folder
+        // (Mylar, LazyLibrarian) never pick up a half-downloaded file.
+        await q.setPreferences({ temp_path_enabled: true, temp_path: '/data/torrents/incomplete' });
+        return `Categories ${[...cats].join(', ') || 'none'}; unfinished downloads in torrents/incomplete`;
       },
     });
   }

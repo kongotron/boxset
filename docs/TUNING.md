@@ -91,3 +91,13 @@ FlareSolverr; MeTube; Plex Auto Languages env; Unpackerr.
 - Mylar3: indexers and qBittorrent in place, 139 comic results for a test query through Prowlarr;
   adding a series needs the owner's own ComicVine key (still a to-do). Mylar tweaks from our own
   stack seeded (always): ignore junk words, ignore cover-only releases, want upcoming issues.
+
+## Found testing on spud 2026-12-04 (fixed in boxset, and on spud)
+
+- **Kavita never scans a library with an empty folder** (it assumes an unplugged disk). spud's
+  Kavita had never completed a scan. Boxset now puts a hidden `.keep` in every media folder.
+- **Mylar cannot tell when a torrent finishes**: it only imports from a watched folder. Boxset
+  seeds `enable_check_folder` on `/data/torrents/comics` with `file_opts = hardlink` (keeps seeding).
+- **LazyLibrarian imported a book a third of the way through downloading** because qBittorrent wrote
+  unfinished files into the category folder. Boxset now always keeps unfinished downloads in
+  `torrents/incomplete` (it used to be in the optional preferences only).

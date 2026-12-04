@@ -24,6 +24,9 @@ describe('prepare', () => {
     for (const f of ['media/tv', 'media/movies', 'torrents/tv', 'torrents/movies', 'torrents/incomplete']) {
       expect(statSync(join(paths.dataDir, f)).isDirectory()).toBe(true);
     }
+    // Kavita will not scan an empty library folder: media folders get a hidden placeholder.
+    expect(existsSync(join(paths.dataDir, 'media/tv/.keep'))).toBe(true);
+    expect(existsSync(join(paths.dataDir, 'torrents/tv/.keep'))).toBe(false);
     for (const app of ['sonarr', 'radarr', 'prowlarr', 'bazarr', 'qbittorrent', 'dashboard']) {
       expect(existsSync(join(paths.installDir, 'config', app))).toBe(true);
     }

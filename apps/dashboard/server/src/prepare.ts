@@ -87,6 +87,15 @@ export function prepareFolders(
     // Parents first so each level gets the right owner.
     const parts = rel.split('/');
     for (let i = 1; i <= parts.length; i++) ensureDir(join(paths.dataDir, ...parts.slice(0, i)));
+    // Kavita refuses to scan a library whose folder is empty (it takes it for an unplugged
+    // disk), so a new library would never show anything. A hidden file keeps each media folder non-empty.
+    if (rel.startsWith('media/')) {
+      const keep = join(paths.dataDir, rel, '.keep');
+      if (!existsSync(keep)) {
+        writeFileSync(keep, '');
+        own(keep);
+      }
+    }
   }
 
   ensureDir(join(paths.installDir, 'config'));
@@ -329,6 +338,9 @@ export function mylarIni(config: BoxConfig, apiKey: string): string {
   ];
   if (config.apps.includes('qbittorrent')) {
     // Without enable_torrent_search / enable_torznab it ignores the indexers Prowlarr sends.
+    // Mylar cannot ask qBittorrent what finished: it imports from a watched folder (the
+    // comics category), hard-linking so the torrent can keep seeding.
+    lines.push('[PostProcess]', 'post_processing = True', 'file_opts = hardlink', 'enable_check_folder = True', 'check_folder = /data/torrents/comics', '');
     lines.push('[Client]', 'torrent_downloader = 5', '', '[Torrents]', 'enable_torrents = True', 'enable_torrent_search = True', '', '[Torznab]', 'enable_torznab = True', '', '[qBittorrent]', `qbittorrent_host = ${internalUrl(config, 'qbittorrent')}`, 'qbittorrent_label = comics', 'qbittorrent_loadaction = default', '');
   }
   return lines.join('\n');
