@@ -36,7 +36,8 @@ describe('catalog', () => {
 describe('resolveConfig', () => {
   it('pulls in dependencies and keeps catalog order', () => {
     const c = resolveConfig({ ...defaultConfig(), apps: ['seerr'] });
-    expect(c.apps).toEqual(['sonarr', 'radarr', 'prowlarr', 'qbittorrent', 'seerr']);
+    // jovi and its Docker proxy come with every box.
+    expect(c.apps).toEqual(['sonarr', 'radarr', 'prowlarr', 'qbittorrent', 'seerr', 'jovi', 'docker-proxy']);
   });
 
   it('drops VPN routing for unselected or VPN-incapable apps', () => {

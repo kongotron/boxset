@@ -32,6 +32,7 @@ export function catalogJson() {
         port: a.port,
         health: a.healthPath,
         later: a.startAfterSetup ?? false,
+        always: a.always ?? false,
         manual: a.manualSteps,
       }),
     ),

@@ -32,7 +32,7 @@ export function defaultConfig(): BoxConfig {
  * and returns the apps in catalog order. Safe to call repeatedly.
  */
 export function resolveConfig(config: BoxConfig): BoxConfig {
-  const chosen = new Set(config.apps);
+  const chosen = new Set([...config.apps, ...APPS.filter((a) => a.always).map((a) => a.id)]);
   let grew = true;
   while (grew) {
     grew = false;
@@ -91,8 +91,9 @@ export function validateConfig(config: BoxConfig): string[] {
   if (!Number.isInteger(config.dashboardPort) || config.dashboardPort < 1024 || config.dashboardPort > 65535) {
     errors.push('Dashboard port must be between 1024 and 65535.');
   }
-  const ports = usedHostPorts(config);
-  if (ports.has(config.dashboardPort)) errors.push(`Dashboard port ${config.dashboardPort} is used by another app.`);
+  // jovi is the dashboard and owns dashboardPort; any other app on it is a clash.
+  const clash = config.apps.map(getApp).find((a) => a.id !== 'jovi' && a.port === config.dashboardPort);
+  if (clash) errors.push(`Dashboard port ${config.dashboardPort} is used by ${clash.name}.`);
 
   if (config.vpn.enabled) {
     const provider = VPN_PROVIDERS.find((p) => p.id === config.vpn.provider);
@@ -104,16 +105,6 @@ export function validateConfig(config: BoxConfig): string[] {
     if (config.vpn.countries && !/^[A-Za-z ,]+$/.test(config.vpn.countries)) errors.push('VPN countries: letters and commas only.');
   }
   return errors;
-}
-
-function usedHostPorts(config: BoxConfig): Set<number> {
-  const ports = new Set<number>();
-  for (const id of config.apps) {
-    const app = getApp(id);
-    if (app.port) ports.add(app.port);
-    for (const p of app.extraPorts ?? []) ports.add(Number(p.split(':')[0]));
-  }
-  return ports;
 }
 
 /** Folders under dataDir the install creates, relative to it. */

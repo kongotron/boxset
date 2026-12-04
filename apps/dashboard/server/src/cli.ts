@@ -5,6 +5,7 @@ import { Box, VERSION } from './box.ts';
 import { getPaths } from './paths.ts';
 import { prepare, readConfig } from './prepare.ts';
 import { readSecrets } from './secrets.ts';
+import { writeJoviSettings } from './jovi.ts';
 import { StateStore } from './state.ts';
 import { Wiring } from './wiring/runner.ts';
 import { buildSteps, createContext, preferenceSteps, type StepDef } from './wiring/steps.ts';
@@ -73,6 +74,12 @@ async function main(argv: string[]): Promise<number> {
     // Steps never reached because something they need failed.
     for (const s of wiring.list()) if (s.status === 'pending') line('blocked', { app: s.app, title: s.title } as StepDef, s.detail ?? '');
     const failed = wiring.list().filter((s) => s.status === 'failed').length;
+    // Hand jovi every app's address and key (it imports this file on start).
+    const file = writeJoviSettings(paths, config, readSecrets(paths.secrets), {
+      lanIp: process.env.BOXSET_LAN_IP || undefined,
+      plexToken: process.env.PLEX_TOKEN || undefined,
+    });
+    if (file) console.log(['STEP', 'done', 'jovi', 'jovi: app addresses and keys', file].join('\t'));
     return failed ? 2 : 0;
   }
 

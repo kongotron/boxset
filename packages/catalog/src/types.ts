@@ -86,6 +86,8 @@ export interface AppDef {
   requires?: string[];
   /** Ticked by default in the website. */
   default?: boolean;
+  /** Part of every box (jovi and its Docker proxy): never offered as a choice. */
+  always?: boolean;
   /** At most one app from the same group (e.g. one media server). */
   exclusiveGroup?: string;
   /** Can sit behind gluetun. */
