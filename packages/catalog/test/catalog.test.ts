@@ -93,6 +93,15 @@ describe('generateCompose', () => {
     expect(doc.services.dashboard).toBeUndefined();
   });
 
+  it('gives Tdarr a CPU cap and the render group, and runs Audiobookshelf as the user', () => {
+    const hw = parse(generateCompose(resolveConfig({ ...c, hardwareTranscoding: true, apps: [...c.apps, 'tdarr', 'audiobookshelf', 'qbit_manage'] })));
+    expect(hw.services.tdarr.cpus).toBe(2);
+    expect(hw.services.tdarr.group_add).toEqual(['${RENDER_GID:-video}']);
+    expect(hw.services.plex.group_add).toBeUndefined();
+    expect(hw.services.audiobookshelf.user).toBe(`${c.puid}:${c.pgid}`);
+    expect(hw.services.qbit_manage.volumes).toContain(`${c.installDir}/config/qbittorrent/qBittorrent:/qbittorrent:ro`);
+  });
+
   it('labels what Watchtower may update: not gluetun, not qBittorrent', () => {
     const all = parse(generateCompose(resolveConfig({ ...c, apps: [...c.apps, 'watchtower'] })));
     const label = (id: string) => all.services[id].labels['com.centurylinklabs.watchtower.enable'];

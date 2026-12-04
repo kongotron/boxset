@@ -73,6 +73,10 @@ export interface AppDef {
    * next to it) where an unattended update can break something.
    */
   autoUpdate?: boolean;
+  /** Mounts from the install dir, [path relative to installDir, container path] (e.g. another app's config). */
+  installMounts?: Array<[string, string]>;
+  /** CPU limit (compose `cpus`), for apps that would otherwise take the whole machine. */
+  cpus?: number;
   /** Extra mounts, [host path relative to dataDir, container path]. */
   dataMounts?: Array<[string, string]>;
   /** Last octet on the boxset network. Fixed so VPN-routed apps can reach others by IP. */

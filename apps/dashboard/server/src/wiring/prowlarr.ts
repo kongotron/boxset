@@ -96,3 +96,18 @@ export async function addIndexers(c: Client, presets: IndexerPreset[], flareTagI
   if (!added.length && failed.length === todo.length && existing.size === 0) throw new Error(parts.join('. '));
   return parts.join('. ');
 }
+
+/**
+ * Raise the minimum seeders on Prowlarr's app profiles. Prowlarr pushes it to every linked
+ * app's indexers, so torrents with one dying seeder are never grabbed.
+ */
+export async function ensureMinimumSeeders(c: Client, minimum: number): Promise<string> {
+  const profiles = await c.get<Array<Record<string, any>>>('/appprofile');
+  let changed = 0;
+  for (const p of profiles) {
+    if ((p.minimumSeeders ?? 0) >= minimum) continue;
+    await c.put(`/appprofile/${p.id}`, { ...p, minimumSeeders: minimum });
+    changed++;
+  }
+  return changed ? `Minimum ${minimum} seeders on ${changed} profile(s)` : `Already at least ${minimum} seeders`;
+}

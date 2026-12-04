@@ -79,6 +79,23 @@ describe('prepare', () => {
     // qBittorrent goes through the VPN in the test config, so it is reached on gluetun's IP.
     expect(qbm.qbt).toEqual({ host: '10.73.0.2:8080', user: 'admin', pass: 'p"w' });
     expect(qbm.directory.root_dir).toBe('/data/torrents/');
+    // Real work, but only reported until the owner turns dry_run off; nothing young is touched.
+    expect(qbm.commands).toMatchObject({ dry_run: true, tag_update: true, rem_orphaned: true, skip_qb_version_check: true });
+    expect(qbm.orphaned.min_file_age_minutes).toBe(1440);
+    expect(qbm.orphaned.exclude_patterns).toEqual(expect.arrayContaining(['**/*.!qB', '/data/torrents/incomplete/**']));
+    expect(qbm.directory.torrents_dir).toBe('/qbittorrent/BT_backup');
+  });
+
+  it('seeds Mylar3 to search torrents and Tautulli with the boxset login', () => {
+    const { paths, config } = tempInstall();
+    writeFileSync(paths.boxsetJson, JSON.stringify({ ...config, apps: [...config.apps, 'mylar3', 'tautulli'] }));
+    prepare(paths, { password: 'pw1', apiKeys: { mylar3: 'm'.repeat(32) } });
+    const mylar = readFileSync(join(paths.installDir, 'config/mylar3/mylar/config.ini'), 'utf8');
+    expect(mylar).toMatch(/^enable_torrent_search = True$/m);
+    expect(mylar).toMatch(/\[Torznab\]\nenable_torznab = True/);
+    const t = readFileSync(join(paths.installDir, 'config/tautulli/config.ini'), 'utf8');
+    expect(t).toContain('http_username = admin');
+    expect(t).toContain('http_password = pw1');
   });
 
   it('is idempotent and never overwrites existing config', () => {

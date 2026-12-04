@@ -65,6 +65,7 @@ function appService(app: AppDef, config: BoxConfig, root: string, data: string, 
   if (app.mountsData) volumes.push(`${data}:/data`);
   for (const [sub, target] of app.dataMounts ?? []) volumes.push(`${data}/${sub}:${target}`);
   for (const [host, target] of app.hostMounts ?? []) volumes.push(`${host}:${target}`);
+  for (const [rel, target] of app.installMounts ?? []) volumes.push(`${root}/${rel}:${target}`);
 
   const svc: Service = {
     image: app.image,
@@ -75,7 +76,12 @@ function appService(app: AppDef, config: BoxConfig, root: string, data: string, 
   if (app.id === 'seerr') svc.init = true;
   if (app.runAsUser) svc.user = `${config.puid}:${config.pgid}`;
   if (volumes.length) svc.volumes = volumes;
-  if (app.transcodes && config.hardwareTranscoding) svc.devices = ['/dev/dri:/dev/dri'];
+  if (app.transcodes && config.hardwareTranscoding) {
+    svc.devices = ['/dev/dri:/dev/dri'];
+    // linuxserver images fix /dev/dri access themselves; others need the host's render group.
+    if (app.userEnv !== 'linuxserver' || app.image.startsWith('ghcr.io/haveagitgat/')) svc.group_add = ['${RENDER_GID:-video}'];
+  }
+  if (app.cpus) svc.cpus = app.cpus;
   svc.labels = {
     'boxset.app': app.id,
     ...(app.port ? { 'boxset.port': String(app.port) } : {}),

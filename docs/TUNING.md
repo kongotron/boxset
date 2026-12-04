@@ -1,0 +1,79 @@
+# Tuning backlog
+
+From a read-only comparison (2026-12-03) of the reference stack against a fresh boxset install
+with every app and the preferences imported. "Always" = set on every install; "prefs" = part
+of the optional preferences zip.
+
+## Broken or risky on a fresh install (fix first)
+
+- [x] **qbit_manage does nothing**: no `commands:` section. Add commands (tag_update,
+      rem_unregistered, tag_tracker_error, rem_orphaned), `skip_qb_version_check`,
+      `tracker: other`, recycle bin and orphan cleanup after 7 days, orphan min age 1440 min,
+      excludes for `*.!qB`, `*_unpackerred`, `.RecycleBin/**`, `orphaned_data/**`; mount
+      qBittorrent's BT_backup read-only. (always)
+- [x] **Mylar3 never searches**: seed `[Torrents] enable_torrent_search = True`,
+      `[Torznab] enable_torznab = True`. (always)
+- [x] **Tautulli has a hidden login** (user `tautulli`, password only in its logs): seed
+      config.ini before first start with the admin login and `first_run_complete`. (always)
+- [x] **Prowlarr minimum seeders 1** on every synced indexer: set the app profile to 5. (always)
+- [ ] **Tdarr**: worker limits all 0, login on with no user: set `seededApiKey`/`apiKey`,
+      1 transcode CPU worker. (always) Done: cpus 2, render group, no auto-update.
+- [x] **Audiobookshelf runs as root**: run as PUID:PGID. (always)
+- [x] **qBittorrent preset stops torrents at ratio 0** (the reference stack does not seed).
+      Decided 2026-12-03: keep it. It is in the optional preferences only; declining them
+      leaves qBittorrent's own default (keep seeding).
+- [x] `RENDER_GID` is written but unused: `group_add` for non-linuxserver images (Tdarr).
+
+## First-run screens boxset should complete (same admin login everywhere)
+
+- [ ] Audiobookshelf: `POST /init`, then libraries for /data/media/audiobooks and podcasts.
+- [ ] Kavita: `POST /api/account/register`, then Comics and Books libraries with folder watching.
+- [ ] Wizarr: `/setup/` form (CSRF), then connect the media server.
+- [ ] Tdarr: admin via seeded API key.
+- [ ] Pinchflat: no API; optional basic-auth login via env; onboarding stays manual.
+- [ ] Seerr: needs a Plex (or Jellyfin) sign-in, see below.
+
+## Plex sign-in during install (unlocks most of the rest)
+
+Decided 2026-12-03: do it. Replace the claim-code prompt with Plex's PIN sign-in: show a link, the owner signs in,
+the installer receives a token and claims the server. With the token boxset can:
+create the TV and Movies libraries, set server preferences, add "Update Plex" connections
+to Sonarr/Radarr, set up Tautulli, Seerr (first admin + Sonarr/Radarr services), Wizarr,
+Kometa and Plex Auto Languages.
+
+Plex preferences (always): library updates on file change, scheduled scans every 12 h,
+low-priority scanner, refresh libraries task, transcoder temp dir. (prefs): prefer speed
+when converting, hardware device, LAN without login.
+
+## Preferences zip additions
+
+- [ ] Tdarr "Audio levelling (recipe D)" flow + on-demand library (exportable as JSON).
+- [ ] Kometa collections and overlays (needs the owner's own TMDb key).
+- [ ] Seerr: default profiles, `minimumAvailability: announced`, streaming region from time zone.
+- [ ] Pinchflat "Plex 1080p" media profile (DB only, fragile).
+- [ ] Recyclarr `custom_formats` block (the junk formats at -10000); check adoption of the
+      formats the preset already created.
+- [ ] Radarr certification country and UI date formats from the time zone (GB/IE).
+- [ ] Remove the stock arr quality profiles that are not in the preset.
+- [ ] qBittorrent: `category_changed_tmm_enabled`, `save_path_changed_tmm_enabled`,
+      `dont_count_slow_torrents` (always), `max_active_checking_torrents` (prefs).
+- [ ] LazyLibrarian Torznab minimum seeders 5.
+
+## With the VPN (paused)
+
+- [ ] Port forwarding for Proton/PIA (`VPN_PORT_FORWARDING` + push the port into qBittorrent),
+      bind qBittorrent to tun0, UPnP off, `BLOCK_MALICIOUS=off`.
+
+## Checked and already matching
+
+Arr quality, formats, profiles, naming, media management, RSS, retention, completed download
+handling, backups, Prowlarr app sync; Bazarr providers, scores, subsync, language profile;
+FlareSolverr; MeTube; Plex Auto Languages env; Unpackerr.
+
+## Notes
+
+- qbit_manage: a `commands:` section in config.yml overrides the QBT_* env (its log says
+  so), which is why dry_run lives in the file. Dry run is confirmed in the config, not yet
+  watched acting on real torrents.
+- Tautulli: seed `http_hashed_password = 0` with a plain password; its config upgrade
+  hashes it on first start. Without that flag it assumes a hash and no login ever matches.

@@ -122,6 +122,7 @@ export function prepareFolders(
   seed('recyclarr', 'recyclarr.yml', () => recyclarrYml(config, keyOf), 0o600);
   if (keyOf('lazylibrarian')) seed('lazylibrarian', 'config.ini', () => lazyLibrarianIni(config, keyOf('lazylibrarian')), 0o600);
   if (keyOf('mylar3')) seed('mylar3', 'mylar/config.ini', () => mylarIni(config, keyOf('mylar3')), 0o600);
+  seed('tautulli', 'config.ini', () => tautulliIni(secrets.apps.tautulli), 0o600);
   seed('qbit_manage', 'config.yml', () => qbitManageYml(config, secrets.apps.qbittorrent), 0o600);
 
   if (config.apps.includes('qbittorrent')) {
@@ -212,26 +213,71 @@ export function recyclarrYml(config: BoxConfig, keyOf: (id: string) => string): 
   return lines.length > 3 ? lines.join('\n') + '\n' : '';
 }
 
-/** qbit_manage with qBittorrent's login and the /data layout; tags and cleanup off. */
+/**
+ * qbit_manage with qBittorrent's login and the /data layout, doing what the reference stack
+ * does: tag by tracker, remove unregistered torrents, tag tracker errors, move orphaned files
+ * aside. It starts in dry-run mode (the commands section overrides QBT_* env, so dry_run has
+ * to live here) and deletes nothing for 7 days after moving it.
+ */
 export function qbitManageYml(config: BoxConfig, login: Login | undefined): string {
   const host = internalUrl(config, 'qbittorrent').replace(/^http:\/\//, '');
+  const q = (v: string) => `"${v.replace(/["\\]/g, '\\$&')}"`;
   return [
-    '# Written by boxset. Runs in dry-run mode (QBT_DRY_RUN in compose.yaml) until you turn it off.',
-    '# Settings: https://github.com/StuffAnThings/qbit_manage/wiki/Config-Setup',
+    '# Written by boxset. dry_run: true means it only reports; set it to false once the log',
+    '# looks right. Settings: https://github.com/StuffAnThings/qbit_manage/wiki/Config-Setup',
+    'commands:',
+    '  dry_run: true',
+    '  tag_update: true',
+    '  rem_unregistered: true',
+    '  tag_tracker_error: true',
+    '  rem_orphaned: true',
+    '  cat_update: false',
+    '  recheck: false',
+    '  cross_seed: false',
+    '  tag_nohardlinks: false',
+    '  share_limits: false',
+    '  skip_cleanup: false',
+    '  # Both images follow :latest; do not stop working when qBittorrent is newer than it knows.',
+    '  skip_qb_version_check: true',
     'qbt:',
-    `  host: "${host}"`,
-    `  user: "${login?.username ?? 'admin'}"`,
-    `  pass: "${(login?.password ?? '').replace(/["\\]/g, '\\$&')}"`,
+    `  host: ${q(host)}`,
+    `  user: ${q(login?.username ?? 'admin')}`,
+    `  pass: ${q(login?.password ?? '')}`,
     'settings:',
     '  force_auto_tmm: false',
     '  tracker_error_tag: issue',
     'directory:',
     '  root_dir: /data/torrents/',
     '  remote_dir: /data/torrents/',
+    '  torrents_dir: /qbittorrent/BT_backup',
+    '  recycle_bin: /data/torrents/.RecycleBin',
+    '  orphaned_dir: /data/torrents/orphaned_data',
     'cat:',
     ...['tv', 'movies', 'music', 'books', 'comics'].map((c) => `  ${c}: /data/torrents/${c}`),
+    'tracker:',
+    '  other:',
+    '    tag: other',
+    'recyclebin:',
+    '  enabled: true',
+    '  empty_after_x_days: 7',
+    '  save_torrents: true',
+    '  split_by_category: false',
+    'orphaned:',
+    '  empty_after_x_days: 7',
+    '  # Only files untouched for a day count: never grab something still being written.',
+    '  min_file_age_minutes: 1440',
+    '  exclude_patterns:',
+    ...['**/*.!qB', '**/*_unpackerred', '/data/torrents/incomplete/**', '/data/torrents/.RecycleBin/**', '/data/torrents/orphaned_data/**', '**/@eaDir', '**/Thumbs.db', '**/.DS_Store'].map((p) => `    - "${p}"`),
     '',
   ].join('\n');
+}
+
+/** Tautulli with the boxset login instead of the random one it makes up and only logs. */
+export function tautulliIni(login: Login | undefined): string {
+  if (!login) return '';
+  // http_hashed_password = 0 marks the password as plain text: Tautulli's config upgrade
+  // hashes it on first start (left out, it assumes a hash and the login never matches).
+  return ['[General]', 'http_username = ' + login.username, 'http_password = ' + login.password, 'http_hashed_password = 0', 'first_run_complete = 0', ''].join('\n');
 }
 
 // LazyLibrarian and Mylar3 read config.ini on start and fill in everything not listed.
@@ -254,7 +300,8 @@ export function lazyLibrarianIni(config: BoxConfig, apiKey: string): string {
 export function mylarIni(config: BoxConfig, apiKey: string): string {
   const lines = ['[General]', 'destination_dir = /data/media/comics', '', '[API]', 'api_enabled = True', `api_key = ${apiKey}`, ''];
   if (config.apps.includes('qbittorrent')) {
-    lines.push('[Client]', 'torrent_downloader = 5', '', '[Torrents]', 'enable_torrents = True', '', '[qBittorrent]', `qbittorrent_host = ${internalUrl(config, 'qbittorrent')}`, 'qbittorrent_label = comics', 'qbittorrent_loadaction = default', '');
+    // Without enable_torrent_search / enable_torznab it ignores the indexers Prowlarr sends.
+    lines.push('[Client]', 'torrent_downloader = 5', '', '[Torrents]', 'enable_torrents = True', 'enable_torrent_search = True', '', '[Torznab]', 'enable_torznab = True', '', '[qBittorrent]', `qbittorrent_host = ${internalUrl(config, 'qbittorrent')}`, 'qbittorrent_label = comics', 'qbittorrent_loadaction = default', '');
   }
   return lines.join('\n');
 }

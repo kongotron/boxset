@@ -285,6 +285,8 @@ export const APPS: AppDef[] = [
       ffmpegVersion: '7',
       nodeName: 'boxset',
     }),
+    // Leaves room for Plex and the rest while it re-encodes (the reference stack does the same).
+    cpus: 2,
     manualSteps: 'Tdarr does nothing until you add a library and a flow in its UI.',
     // Not auto-updated (same as the reference stack): a new server version mid-transcode, or
     // one that changes its flow format, can damage files it is working on.
@@ -367,8 +369,9 @@ export const APPS: AppDef[] = [
     userEnv: 'linuxserver',
     mountsData: true,
     configPath: '/config',
-    env: () => ({ QBT_RUN: 'false', QBT_SCHEDULE: '30', QBT_CONFIG: '/config/config.yml', QBT_DRY_RUN: 'true' }),
-    manualSteps: 'Starts in dry-run mode (it only reports). Set QBT_DRY_RUN to false once its log looks right.',
+    installMounts: [['config/qbittorrent/qBittorrent', '/qbittorrent:ro']],
+    env: () => ({ QBT_RUN: 'false', QBT_SCHEDULE: '60', QBT_CONFIG: '/config/config.yml' }),
+    manualSteps: 'Starts in dry-run mode: it only reports what it would tidy. Set dry_run to false in its config.yml once the log looks right.',
   },
   {
     id: 'plex-auto-languages',
@@ -431,6 +434,7 @@ export const APPS: AppDef[] = [
     healthPath: '/healthcheck',
     folders: [{ media: 'audiobooks' }, { media: 'podcasts' }],
     userEnv: 'none',
+    runAsUser: true,
     mountsData: true,
     stateDirs: [['config', '/config'], ['metadata', '/metadata']],
   },
@@ -466,6 +470,8 @@ export const APPS: AppDef[] = [
     runAsUser: true,
     configPath: '/config',
     dataMounts: [['media/youtube', '/downloads']],
+    // It has no login of its own; this puts the boxset admin login in front of it.
+    env: () => ({ BASIC_AUTH_USERNAME: 'admin', BASIC_AUTH_PASSWORD: '${ADMIN_PASSWORD}' }),
   },
 ];
 

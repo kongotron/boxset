@@ -8,7 +8,7 @@ import type { Login, Secrets } from '../secrets.ts';
 import { ensureQbitClient, ensureRootFolder, importArrPreset, setArrAuth, type ArrKind, type ArrPreset } from './arr.ts';
 import { wireBazarr, type BazarrPreset } from './bazarr.ts';
 import { wireJellyfin } from './jellyfin.ts';
-import { addIndexers, ensureApplication, ensureFlareSolverrProxy, ensureTag, type IndexerPreset } from './prowlarr.ts';
+import { addIndexers, ensureApplication, ensureFlareSolverrProxy, ensureMinimumSeeders, ensureTag, type IndexerPreset } from './prowlarr.ts';
 import { Qbit } from './qbittorrent.ts';
 
 export interface StepOutcome {
@@ -165,6 +165,13 @@ export function buildSteps(config: BoxConfig): StepDef[] {
       title: 'Prowlarr: login',
       deps: [],
       run: async (ctx) => setArrAuth(await arrClient(ctx, 'prowlarr'), login(ctx, 'prowlarr')),
+    });
+    steps.push({
+      id: 'prowlarr-seeders',
+      app: 'prowlarr',
+      title: 'Prowlarr: skip torrents with fewer than 5 seeders',
+      deps: [],
+      run: async (ctx) => ensureMinimumSeeders(await arrClient(ctx, 'prowlarr'), 5),
     });
     if (has('flaresolverr')) {
       steps.push({
