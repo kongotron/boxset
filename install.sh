@@ -1239,7 +1239,7 @@ plex_sign_in() {
     local a; a=$(answer '.plexSignIn')
     [ "$a" = false ] && return 0
     { [ "$CAN_ASK" = 1 ] || [ "$a" = true ]; } || return 0
-    local pin id code link deadline=$((SECONDS + 600))
+    local pin id code link deadline=$((SECONDS + ${BOXSET_PLEX_WAIT:-600}))
     pin=$(plex_tv POST '/api/v2/pins?strong=true') || { warn "Could not reach plex.tv; sign in from Plex itself later."; return 0; }
     id=$(jq -r .id <<<"$pin"); code=$(jq -r .code <<<"$pin")
     link="https://app.plex.tv/auth#?clientID=$PLEX_CLIENT_ID&code=$code&context%5Bdevice%5D%5Bproduct%5D=boxset"
