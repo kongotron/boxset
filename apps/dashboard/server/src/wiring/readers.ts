@@ -30,6 +30,13 @@ export async function wireKavita(base: string, opts: { login: Login; folders: st
     }
   }
   const c = client(`${base}/api`, { headers: { Authorization: `Bearer ${user.token}` } }, doFetch);
+  // A library's own "folder watching" does nothing until it is switched on server-wide (off by
+  // default): without it new comics and books only show up after the nightly scan.
+  const settings = await c.get<Obj>('/settings');
+  if (!settings.enableFolderWatching) {
+    await c.post('/settings', { ...settings, enableFolderWatching: true });
+    notes.push('folder watching on');
+  }
   const libs = await c.get<Obj[]>('/library/libraries');
   const have = new Set(libs.flatMap((l) => (l.folders ?? []).map((p: string) => p.replace(/\/+$/, ''))));
   const added: string[] = [];

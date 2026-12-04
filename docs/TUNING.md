@@ -117,3 +117,12 @@ FlareSolverr; MeTube; Plex Auto Languages env; Unpackerr.
 - **LazyLibrarian imported a book a third of the way through downloading** because qBittorrent wrote
   unfinished files into the category folder. Boxset now always keeps unfinished downloads in
   `torrents/incomplete` (it used to be in the optional preferences only).
+
+## Comics end to end 2026-12-04 (VM, with a ComicVine key)
+
+Mylar: Saga (2012) found on ComicVine and added (72 issues, all Skipped, folder made); queueing #1
+searched Prowlarr and sent a release to qBittorrent (category comics); a finished file in
+torrents/comics was imported by the folder monitor in under a minute (hard link, status
+Downloaded) and not re-processed on the next scan. **Kavita only noticed new files once its
+server-wide `enableFolderWatching` was on** (off by default; the per-library flag alone does
+nothing); boxset now switches it on, and it was switched on for our own Kavita too.

@@ -7,7 +7,10 @@ const login = { username: 'admin', password: 'pw' };
 describe('Kavita', () => {
   function kavita(users: string[]) {
     const libs: any[] = [];
+    const server = { enableFolderWatching: false, taskScan: 'daily' };
     const routes = {
+      'GET /api/settings': () => server,
+      'POST /api/settings': ({ body }: any) => Object.assign(server, body),
       'POST /api/account/login': ({ body }: any) => (users.includes(body.username) ? { token: 't' } : new Response('no', { status: 401 })),
       'POST /api/account/register': ({ body }: any) => (users.length ? new Response('no', { status: 400 }) : (users.push(body.username), { token: 't' })),
       'GET /api/library/libraries': () => libs,
@@ -16,12 +19,13 @@ describe('Kavita', () => {
         return libs.at(-1);
       },
     };
-    return { libs, fetch: fakeFetch(routes) };
+    return { libs, server, fetch: fakeFetch(routes) };
   }
 
   it('makes the admin, then Comics and Books libraries with a metadata provider, once', async () => {
     const k = kavita([]);
-    expect(await wireKavita('http://k', { login, folders: ['comics', 'books'] }, k.fetch)).toBe('admin account made; libraries Comics, Books');
+    expect(await wireKavita('http://k', { login, folders: ['comics', 'books'] }, k.fetch)).toBe('admin account made; folder watching on; libraries Comics, Books');
+    expect(k.server).toEqual({ enableFolderWatching: true, taskScan: 'daily' });
     expect(k.libs.map((l) => [l.name, l.type, l.folders[0], l.metadataProvider])).toEqual([
       ['Comics', 1, '/data/media/comics', 4],
       ['Books', 2, '/data/media/books', 2],
