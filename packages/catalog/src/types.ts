@@ -86,6 +86,12 @@ export interface AppDef {
   requires?: string[];
   /** Ticked by default in the website. */
   default?: boolean;
+  /**
+   * How you sign in to its web page: 'admin' = the box's one admin login, 'account' = your
+   * Plex or Jellyfin account, 'first-visit' = it asks you to create an account the first
+   * time, 'none' = open on the home network. Omitted for apps without a web page.
+   */
+  login?: 'admin' | 'account' | 'first-visit' | 'none';
   /** Part of every box (jovi and its Docker proxy): never offered as a choice. */
   always?: boolean;
   /** At most one app from the same group (e.g. one media server). */

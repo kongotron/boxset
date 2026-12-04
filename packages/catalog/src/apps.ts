@@ -7,6 +7,7 @@ const arr = (version: 'v1' | 'v3') => ({ kind: 'arr', version, keyFrom: 'config.
 export const APPS: AppDef[] = [
   {
     id: 'sonarr',
+    login: 'admin',
     name: 'Sonarr',
     category: 'core',
     description: 'Finds, downloads and renames TV series as episodes air.',
@@ -25,6 +26,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'radarr',
+    login: 'admin',
     name: 'Radarr',
     category: 'core',
     description: 'The same for films.',
@@ -43,6 +45,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'prowlarr',
+    login: 'admin',
     name: 'Prowlarr',
     category: 'core',
     description: 'Manages indexers once and syncs them to every other app.',
@@ -60,6 +63,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'flaresolverr',
+    login: 'none',
     name: 'FlareSolverr',
     category: 'core',
     description: 'Gets Prowlarr past Cloudflare checks on some indexers.',
@@ -78,6 +82,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'bazarr',
+    login: 'admin',
     name: 'Bazarr',
     category: 'core',
     description: 'Downloads subtitles for everything Sonarr and Radarr grab.',
@@ -94,6 +99,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'qbittorrent',
+    login: 'admin',
     name: 'qBittorrent',
     category: 'download',
     description: 'The torrent client. Everything downloads here first.',
@@ -116,6 +122,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'plex',
+    login: 'account',
     name: 'Plex',
     category: 'media-server',
     description: 'Streams your library to TVs, phones and browsers. Polished, needs a free Plex account.',
@@ -137,6 +144,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'jellyfin',
+    login: 'admin',
     name: 'Jellyfin',
     category: 'media-server',
     description: 'Free and open source alternative to Plex. No account needed.',
@@ -155,6 +163,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'seerr',
+    login: 'account',
     name: 'Seerr',
     category: 'requests',
     description: 'A friendly "request a film or show" site for the people you share with.',
@@ -172,6 +181,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'tautulli',
+    login: 'admin',
     name: 'Tautulli',
     category: 'requests',
     description: 'Watch history and stats for Plex.',
@@ -187,6 +197,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'lidarr',
+    login: 'admin',
     name: 'Lidarr',
     category: 'extras',
     description: 'Sonarr for music albums.',
@@ -204,6 +215,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'lazylibrarian',
+    login: 'none',
     name: 'LazyLibrarian',
     category: 'extras',
     description: 'Ebooks and audiobooks.',
@@ -221,6 +233,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'mylar3',
+    login: 'none',
     name: 'Mylar3',
     category: 'extras',
     description: 'Comics. Needs a free ComicVine API key to search.',
@@ -239,6 +252,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'metube',
+    login: 'none',
     name: 'MeTube',
     category: 'extras',
     description: 'Paste a YouTube (or most video site) link and it downloads.',
@@ -256,6 +270,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'tdarr',
+    login: 'first-visit',
     name: 'Tdarr',
     category: 'extras',
     description: 'Re-encodes your library in the background to save space or fix audio.',
@@ -298,6 +313,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'jovi',
+    login: 'admin',
     name: 'jovi',
     category: 'core',
     description: 'The dashboard for the whole box: what is happening, the library, and looking after the apps.',
@@ -329,6 +345,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'glances',
+    login: 'none',
     name: 'glances',
     category: 'core',
     description: 'Watches the PC itself (CPU, memory, disks, network) so jovi can show its health.',
@@ -481,6 +498,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'wizarr',
+    login: 'first-visit',
     name: 'Wizarr',
     category: 'requests',
     description: 'Invite links for friends: they sign up and get access to your Plex or Jellyfin.',
@@ -495,6 +513,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'audiobookshelf',
+    login: 'first-visit',
     name: 'Audiobookshelf',
     category: 'extras',
     description: 'Audiobook and podcast server with apps that remember where you stopped.',
@@ -513,6 +532,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'kavita',
+    login: 'first-visit',
     name: 'Kavita',
     category: 'extras',
     description: 'Reader for comics, manga and ebooks in the browser.',
@@ -529,6 +549,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'pinchflat',
+    login: 'admin',
     name: 'Pinchflat',
     category: 'extras',
     description: 'Follows YouTube channels and playlists and downloads new videos automatically.',

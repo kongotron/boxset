@@ -62,6 +62,29 @@ describe('install.sh', () => {
     expect(out).not.toContain('Plex Auto Languages');
   });
 
+  it('writes a setup report jovi can read: steps, to-dos, apps and how to sign in, no secrets', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'boxset-report-'));
+    writeFileSync(join(dir, 'boxset.json'), JSON.stringify({ apps: ['sonarr', 'plex', 'unpackerr', 'jovi'], dataDir: '/mnt/media' }));
+    const out = sh(`INSTALL_DIR="${dir}"; DRY_RUN=0; LAN_IP=192.168.1.61; FAILED_STEPS=0; PREFS_APPLIED=true
+      STEP_PHASE=connect; print_steps < <(printf 'STEP\\tdone\\tsonarr\\tSonarr: login\\tLogin set\\nSTEP\\tfailed\\tsonarr\\tSonarr: x\\toops\\n') >/dev/null 2>&1
+      MANUAL=("Plex: sign in"); write_report; cat "${dir}/setup-report.json"; stat -c %a "${dir}/setup-report.json"`);
+    const [json, mode] = [out.slice(0, out.lastIndexOf('}') + 1), out.slice(out.lastIndexOf('}') + 1).trim()];
+    const r = JSON.parse(json);
+    expect(mode).toBe('644');
+    expect(r.address).toBe('192.168.1.61');
+    expect(r.failed).toBe(1);
+    expect(r.preferences).toBe(true);
+    expect(r.todo).toEqual(['Plex: sign in']);
+    expect(r.steps).toEqual([
+      { phase: 'connect', status: 'done', title: 'Sonarr: login', detail: 'Login set' },
+      { phase: 'connect', status: 'failed', title: 'Sonarr: x', detail: 'oops' },
+    ]);
+    // Only installed apps with a web page; Plex opens at /web.
+    expect(r.apps.map((a: { id: string }) => a.id)).toEqual(['sonarr', 'plex', 'jovi']);
+    expect(r.apps.find((a: { id: string }) => a.id === 'plex')).toMatchObject({ login: 'account', url: 'http://192.168.1.61:32400/web' });
+    expect(json).not.toMatch(/password|api_?key|token/i);
+  });
+
   describe('disk detection', () => {
     // A PC with: system disk (sda), a blank 2 TB disk (sdb), an unmounted ext4 partition
     // labelled Films (sdc1), a desktop-mounted exFAT stick (sdd1), a mounted data disk

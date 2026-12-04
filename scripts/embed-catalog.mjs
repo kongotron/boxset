@@ -33,6 +33,7 @@ export function catalogJson() {
         health: a.healthPath,
         later: a.startAfterSetup ?? false,
         always: a.always ?? false,
+        login: a.login,
         manual: a.manualSteps,
       }),
     ),
