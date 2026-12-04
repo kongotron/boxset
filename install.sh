@@ -1156,7 +1156,7 @@ print_steps() {
     STEPS+=("$(jq -nc --arg phase "$STEP_PHASE" --arg status "$status" --arg title "$title" --arg detail "$detail" '{phase: $phase, status: $status, title: $title, detail: $detail}')")
     case $status in
       done) [ ${#detail} -le 90 ] || detail="${detail:0:87}..."; ok "$title${detail:+: $detail}" ;;
-      manual) MANUAL+=("$title. $detail") ;;
+      manual) MANUAL+=("$title: $detail") ;;
       failed) FAILED_STEPS=$((FAILED_STEPS + 1)); warn "$title: $detail" ;;
       blocked) FAILED_STEPS=$((FAILED_STEPS + 1)); warn "$title: waiting on a step above" ;;
     esac
