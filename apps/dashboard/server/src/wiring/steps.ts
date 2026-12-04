@@ -39,7 +39,7 @@ export interface WireContext {
   waitForApp(id: string): Promise<void>;
   /** Waits until the app has written its API key to disk. */
   apiKey(id: string): Promise<string>;
-  /** The owner's Plex account token, when they signed in by link during install. */
+  /** The token the Plex server got when it was linked: Plex, the other apps and plex.tv accept it. */
   plexToken?: string;
 }
 

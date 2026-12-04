@@ -10,9 +10,14 @@ describe('Seerr', () => {
       'POST /api/v1/auth/plex': ({ body }) =>
         opts.taken ? new Response('{}', { status: 403 }) : new Response(JSON.stringify({ id: 1, plexToken: body.authToken }), { headers: { 'set-cookie': 'connect.sid=s%3Aabc; Path=/; HttpOnly' } }),
       'POST /api/v1/settings/plex': ({ body }) => (st.plex = body),
-      'GET /api/v1/settings/plex/library': ({ query }) => {
-        if (query.get('enable')) st.enabled = query.get('enable')!;
-        return [{ id: '1', name: 'Movies', type: 'movie' }, { id: '2', name: 'TV Shows', type: 'show' }, { id: '3', name: 'Music', type: 'artist' }];
+      'POST /api/v1/settings/plex/library/sync': () => [
+        { id: '1', name: 'Movies', type: 'movie', enabled: false },
+        { id: '2', name: 'TV Shows', type: 'show', enabled: false },
+        { id: '3', name: 'Music', type: 'artist', enabled: false },
+      ],
+      'PUT /api/v1/settings/plex/library/:id': ({ path, body }) => {
+        if (body.enabled) st.enabled = [st.enabled, path.split('/').pop()].filter(Boolean).join(',');
+        return body;
       },
       'POST /api/v1/settings/plex/sync': () => (st.sync = true),
       'POST /api/v1/settings/sonarr/test': () => ({ profiles }),
@@ -41,7 +46,7 @@ describe('Seerr', () => {
     const { st, fetch } = seerr();
     const out = await wireSeerr('http://seerr:5055', opts, fetch);
     expect(out).toBe('admin is your Plex account; Plex libraries Movies, TV Shows; Sonarr (Prefer - 1080), Radarr (HD-1080p)');
-    expect(st.plex).toMatchObject({ ip: 'host.docker.internal', port: 32400, machineId: 'm1', useSsl: false });
+    expect(st.plex).toEqual({ ip: 'host.docker.internal', port: 32400, useSsl: false });
     expect(st.enabled).toBe('1,2');
     expect(st.sync).toBe(true);
     expect(st.sonarr[0]).toMatchObject({ activeProfileId: 7, activeAnimeProfileId: 9, activeDirectory: '/data/media/tv', isDefault: true, enableSeasonFolders: true });

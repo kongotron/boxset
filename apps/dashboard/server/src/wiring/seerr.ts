@@ -70,7 +70,10 @@ export async function service(c: Client, kind: 'sonarr' | 'radarr', t: ArrTarget
   }
   const existing = await c.get<Obj[]>(`/settings/${kind}`);
   const same = existing.find((s) => s.hostname === t.hostname && Number(s.port) === t.port);
-  if (same) await c.put(`/settings/${kind}/${same.id}`, { ...same, ...body, id: same.id });
+  if (same) {
+    const { id: _id, ...rest } = same; // id is read-only
+    await c.put(`/settings/${kind}/${same.id}`, { ...rest, ...body });
+  }
   else await c.post(`/settings/${kind}`, body);
   return `${name} (${profile.name})`;
 }
@@ -79,13 +82,16 @@ export async function wireSeerr(base: string, opts: SeerrOptions, doFetch: typeo
   const c = await seerrSession(base, opts.plexToken, doFetch);
   const notes: string[] = ['admin is your Plex account'];
 
-  await c.post('/settings/plex', { name: opts.plex.name, machineId: opts.plex.machineId, ip: opts.plex.hostname, port: opts.plex.port, useSsl: false });
-  const libs = await c.get<Obj[]>('/settings/plex/library', { sync: 'true' });
+  // name and machineId are read-only: Seerr reads them from the server at this address.
+  await c.post('/settings/plex', { ip: opts.plex.hostname, port: opts.plex.port, useSsl: false });
+  // Seerr (unlike Overseerr) validates query strings: refresh the list from Plex, then switch
+  // each library on with its own PUT.
+  const libs = (await c.post<Obj[]>('/settings/plex/library/sync')) ?? [];
   // Films and TV only (music cannot be requested); if a version leaves out the type, take them all.
   const typed = libs.some((l) => l.type);
   const wanted = typed ? libs.filter((l) => l.type === 'movie' || l.type === 'show') : libs;
   if (wanted.length) {
-    await c.get('/settings/plex/library', { enable: wanted.map((l) => l.id).join(',') });
+    for (const l of wanted) if (!l.enabled) await c.put(`/settings/plex/library/${l.id}`, { enabled: true });
     await c.post('/settings/plex/sync', { start: true });
   }
   notes.push(`Plex libraries ${wanted.map((l) => l.name).join(', ') || 'none yet'}`);

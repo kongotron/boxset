@@ -15,7 +15,9 @@
 # nothing at all.
 set -Eeuo pipefail
 # Never stop silently: say where, so a re-run or a bug report has something to go on.
-trap 'printf "\n\033[31mError: the installer stopped unexpectedly (line %s: %s).\033[0m\n   Running it again is safe. If it stops in the same place, send %s.\n" "$LINENO" "$BASH_COMMAND" "$LOG_FILE" >&2' ERR
+# Only the main shell reports: with -E the trap also runs inside $( ) subshells whose failure the
+# script handles itself (a retried download), which printed a false "stopped" message.
+trap '[ "$BASHPID" = "$$" ] && printf "\n\033[31mError: the installer stopped unexpectedly (line %s: %s).\033[0m\n   Running it again is safe. If it stops in the same place, send %s.\n" "$LINENO" "$BASH_COMMAND" "$LOG_FILE" >&2' ERR
 
 BOXSET_VERSION=0.1.0-dev
 INSTALL_DIR=/opt/boxset
@@ -1220,13 +1222,17 @@ start_apps() {
 # and signs in; we get an account token, link (claim) the server with it, and the setup tool
 # uses it for libraries, Sonarr/Radarr "update Plex", Tautulli and Seerr.
 PLEX_TV=${BOXSET_PLEX_TV:-https://plex.tv}
-plex_tv() { # method path [token] -> JSON
+plex_tv() { # method path [token] -> JSON (quiet: a failure is the caller's to handle)
   local h=(-H 'Accept: application/json' -H "X-Plex-Product: boxset" -H "X-Plex-Client-Identifier: $PLEX_CLIENT_ID")
   [ -z "${3:-}" ] || h+=(-H "X-Plex-Token: $3")
-  curl -fsS -m 20 -X "$1" "${h[@]}" "$PLEX_TV$2" </dev/null
+  curl -fsS -m 20 -X "$1" "${h[@]}" "$PLEX_TV$2" </dev/null 2>/dev/null
 }
 plex_prefs() { echo "$INSTALL_DIR/config/plex/Library/Application Support/Plex Media Server/Preferences.xml"; }
 plex_linked() { grep -qs 'PlexOnlineToken="[^"]' "$(plex_prefs)"; }
+plex_server_token() { sed -n 's/.*PlexOnlineToken="\([^"]*\)".*/\1/p' "$(plex_prefs)" 2>/dev/null | head -n1 || true; }
+# The sign-in token only links the server. Plex itself, the other apps and plex.tv (so Seerr)
+# all accept the token the server got when it was linked, so that is the one boxset keeps.
+plex_use_server_token() { local t; t=$(plex_server_token); [ -z "$t" ] || env_set PLEX_TOKEN "$t"; }
 
 plex_sign_in() {
   has_app plex || return 0
@@ -1239,7 +1245,7 @@ plex_sign_in() {
     local a; a=$(answer '.plexSignIn')
     [ "$a" = false ] && return 0
     { [ "$CAN_ASK" = 1 ] || [ "$a" = true ]; } || return 0
-    local pin id code link deadline=$((SECONDS + ${BOXSET_PLEX_WAIT:-600}))
+    local pin id code link pause deadline=$((SECONDS + ${BOXSET_PLEX_WAIT:-600}))
     pin=$(plex_tv POST '/api/v2/pins?strong=true') || { warn "Could not reach plex.tv; sign in from Plex itself later."; return 0; }
     id=$(jq -r .id <<<"$pin"); code=$(jq -r .code <<<"$pin")
     link="https://app.plex.tv/auth#?clientID=$PLEX_CLIENT_ID&code=$code&context%5Bdevice%5D%5Bproduct%5D=boxset"
@@ -1250,12 +1256,17 @@ plex_sign_in() {
     if [ "$CAN_ASK" = 1 ]; then info "Waiting for you to sign in (up to $mins minutes). Press Enter to skip."
     else info "Waiting for you to sign in (up to $mins minutes)."; fi
     while [ $SECONDS -lt $deadline ]; do
-      token=$(plex_tv GET "/api/v2/pins/$id" | jq -r '.authToken // empty' 2>/dev/null || true)
+      # Every 5 s; plex.tv rate-limits (429), so back off to 20 s whenever a check fails.
+      if pin=$(plex_tv GET "/api/v2/pins/$id"); then
+        token=$(jq -r '.authToken // empty' <<<"$pin" 2>/dev/null || true); pause=5
+      else
+        pause=20
+      fi
       [ -n "$token" ] && break
       if [ "$CAN_ASK" = 1 ]; then
-        if read -r -t 3 _ </dev/tty 2>/dev/null; then info "Skipped: sign in from Plex itself later."; return 0; fi
+        if read -r -t "$pause" _ </dev/tty 2>/dev/null; then info "Skipped: sign in from Plex itself later."; return 0; fi
       else
-        sleep 3
+        sleep "$pause"
       fi
     done
     [ -n "$token" ] || { warn "No sign-in arrived; sign in from Plex itself later."; return 0; }
@@ -1265,13 +1276,13 @@ plex_sign_in() {
   # Linux Plex claims itself on first start from PLEX_CLAIM (valid 4 minutes): fetch one now.
   local claim
   claim=$(plex_tv GET /api/claim/token.json "$token" | jq -r '.token // empty' 2>/dev/null || true)
-  [ -n "$claim" ] && env_set PLEX_CLAIM "$claim"
+  [ -z "$claim" ] || env_set PLEX_CLAIM "$claim"
 }
 
 # A Plex that is already running unlinked (a re-run) is claimed through its own API instead.
 plex_claim_running() {
   has_app plex || return 0
-  plex_linked && return 0
+  plex_linked && { plex_use_server_token; return 0; }
   local token claim i
   token=$(env_get "$INSTALL_DIR/.env" PLEX_TOKEN)
   [ -n "$token" ] || return 0
@@ -1281,7 +1292,7 @@ plex_claim_running() {
     [ -n "$claim" ] && curl -fsS -m 20 -X POST "http://127.0.0.1:32400/myplex/claim?token=$claim" </dev/null >/dev/null 2>&1 || true
     sleep 3
   done
-  if plex_linked; then ok "Plex is linked to your account"; else warn "Plex did not link to your account; sign in at http://${LAN_IP:-localhost}:32400/web"; fi
+  if plex_linked; then plex_use_server_token; ok "Plex is linked to your account"; else warn "Plex did not link to your account; sign in at http://${LAN_IP:-localhost}:32400/web"; fi
   env_set PLEX_CLAIM ''
 }
 
@@ -1398,8 +1409,8 @@ tautulli_link_plex() {
   local ini=$INSTALL_DIR/config/tautulli/config.ini token=$1 id name
   [ -f "$ini" ] || return 0
   grep -q '^first_run_complete = 1' "$ini" && grep -q '^pms_identifier = [0-9a-f]' "$ini" && return 0
-  id=$(curl -fsS -m 10 http://127.0.0.1:32400/identity </dev/null 2>/dev/null | sed -n 's/.*machineIdentifier="\([^"]*\)".*/\1/p')
-  name=$(curl -fsS -m 10 -H "X-Plex-Token: $token" http://127.0.0.1:32400/ </dev/null 2>/dev/null | sed -n 's/.*friendlyName="\([^"]*\)".*/\1/p' | head -n1)
+  id=$( { curl -fsS -m 10 http://127.0.0.1:32400/identity </dev/null 2>/dev/null || true; } | sed -n 's/.*machineIdentifier="\([^"]*\)".*/\1/p')
+  name=$( { curl -fsS -m 10 -H "X-Plex-Token: $token" http://127.0.0.1:32400/ </dev/null 2>/dev/null || true; } | sed -n 's/.*friendlyName="\([^"]*\)".*/\1/p' | head -n1 || true)
   [ -n "$id" ] || { warn "Tautulli: could not read Plex's server id; finish its setup in Tautulli"; return 0; }
   compose stop tautulli </dev/null >/dev/null 2>&1 || true
   ini_set "$ini" pms_ip host.docker.internal
