@@ -20,13 +20,15 @@ export async function ensureFlareSolverrProxy(c: Client, url: string, tagId: num
   const existing = (await c.get<Obj[]>('/indexerproxy')).find((p) => p.implementation === 'FlareSolverr');
   if (existing) {
     const tags = [...new Set([...(existing.tags ?? []), tagId])];
-    await c.put(`/indexerproxy/${existing.id}`, { ...existing, tags, fields: setFields(existing.fields, { host }) });
+    // forceSave: Prowlarr otherwise tests FlareSolverr before saving, which can outlast the
+    // request while the box is busy starting apps. The address is boxset's own.
+    await c.put(`/indexerproxy/${existing.id}?forceSave=true`, { ...existing, tags, fields: setFields(existing.fields, { host }) });
     return `FlareSolverr proxy updated (${host})`;
   }
   const schema = (await c.get<Obj[]>('/indexerproxy/schema')).find((p) => p.implementation === 'FlareSolverr');
   if (!schema) throw new Error('Prowlarr has no FlareSolverr proxy type');
   const { presets: _p, ...rest } = schema;
-  await c.post('/indexerproxy', { ...rest, name: 'FlareSolverr', tags: [tagId], fields: setFields(schema.fields, { host, requestTimeout: 60 }) });
+  await c.post('/indexerproxy?forceSave=true', { ...rest, name: 'FlareSolverr', tags: [tagId], fields: setFields(schema.fields, { host, requestTimeout: 60 }) });
   return `FlareSolverr proxy added (${host})`;
 }
 

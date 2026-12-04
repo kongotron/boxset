@@ -213,3 +213,12 @@ export async function ensureQbitClient(
   else await c.post('/downloadclient', body);
   return `qBittorrent at ${opts.host}:${opts.port}, category ${opts.category}`;
 }
+
+/** Make sure a tag exists (matched by name, case-insensitive). Returns its id. */
+export async function ensureArrTag(c: Client, label: string): Promise<{ id: number; created: boolean }> {
+  const tags = await c.get<Obj[]>('/tag');
+  const found = tags.find((t) => lower(t.label) === lower(label));
+  if (found) return { id: found.id, created: false };
+  const made = await c.post<Obj>('/tag', { label });
+  return { id: made.id, created: true };
+}

@@ -78,6 +78,7 @@ async function main(argv: string[]): Promise<number> {
     const file = writeJoviSettings(paths, config, readSecrets(paths.secrets), {
       lanIp: process.env.BOXSET_LAN_IP || undefined,
       plexToken: process.env.PLEX_TOKEN || undefined,
+      tdarrKey: process.env.TDARR_API_KEY || undefined,
     });
     if (file) console.log(['STEP', 'done', 'jovi', 'jovi: app addresses and keys', file].join('\t'));
     return failed ? 2 : 0;

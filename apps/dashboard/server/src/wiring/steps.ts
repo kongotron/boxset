@@ -5,7 +5,7 @@ import { client, probe, sleep, type Client } from '../http.ts';
 import { readApiKey } from '../keys.ts';
 import type { Paths } from '../paths.ts';
 import type { Login, Secrets } from '../secrets.ts';
-import { ensureQbitClient, ensureRootFolder, importArrPreset, setArrAuth, type ArrKind, type ArrPreset } from './arr.ts';
+import { ensureArrTag, ensureQbitClient, ensureRootFolder, importArrPreset, setArrAuth, type ArrKind, type ArrPreset } from './arr.ts';
 import { wireBazarr, type BazarrPreset } from './bazarr.ts';
 import { wireJellyfin } from './jellyfin.ts';
 import { addIndexers, ensureApplication, ensureFlareSolverrProxy, ensureMinimumSeeders, ensureTag, type IndexerPreset } from './prowlarr.ts';
@@ -144,6 +144,20 @@ export function buildSteps(config: BoxConfig): StepDef[] {
         run: async (ctx) => ensureRootFolder(await arrClient(ctx, kind), kind, `/data/media/${folder}`),
       },
     );
+    if (kind !== 'lidarr' && has('jovi')) {
+      // jovi's archive features (keep a film or show for good, collection reviews, the
+      // ended-series clean-up) work from this tag; with none they refuse to run.
+      steps.push({
+        id: `${kind}-archive-tag`,
+        app: kind,
+        title: `${name}: "archive" tag for jovi`,
+        deps: [],
+        async run(ctx) {
+          const t = await ensureArrTag(await arrClient(ctx, kind), 'archive');
+          return t.created ? 'Created' : 'Already there';
+        },
+      });
+    }
     if (has('qbittorrent')) {
       steps.push({
         id: `${kind}-downloadclient`,

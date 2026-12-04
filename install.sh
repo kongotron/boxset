@@ -783,8 +783,9 @@ write_config() {
     [ -n "$key" ] || key=$(hex_key)
     keys+=("${id^^}_API_KEY" "$key")
   done
-  local gluetun_key plex_token
+  local gluetun_key plex_token tdarr_key
   gluetun_key=$(env_get "$env" GLUETUN_API_KEY); gluetun_key=${gluetun_key:-$(random_secret 32)}
+  tdarr_key=$(env_get "$env" TDARR_API_KEY); tdarr_key=${tdarr_key:-tapi_$(hex_key)}
   plex_token=$(env_get "$env" PLEX_TOKEN)
   (
     umask 077
@@ -797,6 +798,7 @@ write_config() {
       env_line RENDER_GID "${RENDER_GID:-}"
       env_line GLUETUN_API_KEY "$gluetun_key"
       env_line PLEX_TOKEN "$plex_token"
+      env_line TDARR_API_KEY "$tdarr_key"
       env_line PLEX_CLAIM ''
       local i
       for ((i = 0; i < ${#keys[@]}; i += 2)); do env_line "${keys[$i]}" "${keys[$((i + 1))]}"; done
@@ -983,7 +985,7 @@ setup_run() {
   if [ "$1" = --net ]; then net=(--network boxset --add-host host.docker.internal:host-gateway); shift; fi
   local args=(-e "BOXSET_DIR=$INSTALL_DIR" -e "BOXSET_PUID=$PUID" -e "BOXSET_PGID=$PGID"
     -e "ADMIN_PASSWORD=$(env_get "$env" ADMIN_PASSWORD)" -e "BOXSET_NOT_STARTED=$(IFS=,; echo "${NOT_STARTED[*]}")"
-    -e "BOXSET_LAN_IP=${LAN_IP:-}" -e "PLEX_TOKEN=$(env_get "$env" PLEX_TOKEN)")
+    -e "BOXSET_LAN_IP=${LAN_IP:-}" -e "PLEX_TOKEN=$(env_get "$env" PLEX_TOKEN)" -e "TDARR_API_KEY=$(env_get "$env" TDARR_API_KEY)")
   for id in SONARR RADARR LIDARR PROWLARR LAZYLIBRARIAN MYLAR3; do args+=(-e "${id}_API_KEY=$(env_get "$env" "${id}_API_KEY")"); done
   [ -z "${BOXSET_PRESETS_DIR:-}" ] || args+=(-v "$BOXSET_PRESETS_DIR:/presets:ro" -e BOXSET_PRESETS=/presets)
   docker run --rm "${net[@]}" -v "$INSTALL_DIR:$INSTALL_DIR" -v "$DATA_DIR:/data" "${args[@]}" "$(setup_image)" "$@" </dev/null

@@ -5,6 +5,12 @@ import { readApiKey } from './keys.ts';
 import type { Paths } from './paths.ts';
 import type { Secrets } from './secrets.ts';
 
+export interface JoviOptions {
+  lanIp?: string;
+  plexToken?: string;
+  tdarrKey?: string;
+}
+
 /** boxset app ids whose jovi settings key differs. */
 const JOVI_KEY: Record<string, string> = { mylar3: 'mylar' };
 /** Part of the box but not something jovi connects to. */
@@ -16,7 +22,7 @@ const SKIP = new Set(['jovi', 'docker-proxy', 'watchtower', 'recyclarr', 'kometa
  * use in the browser (the box's LAN address). Keys are read from each app's own config, so
  * call this after the apps have started and been wired.
  */
-export function joviSettings(paths: Paths, config: BoxConfig, secrets: Secrets, opts: { lanIp?: string; plexToken?: string } = {}): Record<string, string> {
+export function joviSettings(paths: Paths, config: BoxConfig, secrets: Secrets, opts: JoviOptions = {}): Record<string, string> {
   const out: Record<string, string> = {};
   for (const id of config.apps) {
     const app = getApp(id);
@@ -32,11 +38,12 @@ export function joviSettings(paths: Paths, config: BoxConfig, secrets: Secrets, 
     out['services.qbittorrent.password'] = secrets.apps.qbittorrent.password;
   }
   if (config.apps.includes('plex') && opts.plexToken) out['services.plex.token'] = opts.plexToken;
+  if (config.apps.includes('tdarr') && opts.tdarrKey) out['services.tdarr.api_key'] = opts.tdarrKey;
   return out;
 }
 
 /** Writes <installDir>/jovi-settings.json (root only) when jovi is part of the box. */
-export function writeJoviSettings(paths: Paths, config: BoxConfig, secrets: Secrets, opts: { lanIp?: string; plexToken?: string } = {}): string | null {
+export function writeJoviSettings(paths: Paths, config: BoxConfig, secrets: Secrets, opts: JoviOptions = {}): string | null {
   if (!config.apps.includes('jovi') || !APPS.some((a) => a.id === 'jovi')) return null;
   const file = join(paths.installDir, 'jovi-settings.json');
   writeFileSync(file, JSON.stringify(joviSettings(paths, config, secrets, opts), null, 2) + '\n', { mode: 0o600 });

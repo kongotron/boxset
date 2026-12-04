@@ -284,6 +284,10 @@ export const APPS: AppDef[] = [
       inContainer: 'true',
       ffmpegVersion: '7',
       nodeName: 'boxset',
+      // The key the installer generates (TDARR_API_KEY in .env): Tdarr accepts it on its
+      // API, and jovi is given the same one.
+      seededApiKey: '${TDARR_API_KEY}',
+      apiKey: '${TDARR_API_KEY}',
     }),
     // Leaves room for Plex and the rest while it re-encodes (the reference stack does the same).
     cpus: 2,
