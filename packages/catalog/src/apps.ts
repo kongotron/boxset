@@ -317,7 +317,7 @@ export const APPS: AppDef[] = [
     name: 'jovi',
     category: 'core',
     description: 'The dashboard for the whole box: what is happening, the library, and looking after the apps.',
-    image: 'ghcr.io/kongotron/jovi:boxset',
+    image: 'ghcr.io/kongotron/jovi:latest',
     port: 8484,
     containerPort: 80,
     ip: 5,
