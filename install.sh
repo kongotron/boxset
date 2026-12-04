@@ -1246,8 +1246,9 @@ plex_sign_in() {
     info "Link Plex to your Plex account (recommended: boxset then sets up its libraries and"
     info "connects Sonarr, Radarr, Tautulli and Seerr). Open this link on any device and sign in:"
     printf '\n   %s\n\n' "$link" >&2
-    if [ "$CAN_ASK" = 1 ]; then info "Waiting for you to sign in (up to 10 minutes). Press Enter to skip."
-    else info "Waiting for you to sign in (up to 10 minutes)."; fi
+    local mins=$(( (${BOXSET_PLEX_WAIT:-600} + 59) / 60 ))
+    if [ "$CAN_ASK" = 1 ]; then info "Waiting for you to sign in (up to $mins minutes). Press Enter to skip."
+    else info "Waiting for you to sign in (up to $mins minutes)."; fi
     while [ $SECONDS -lt $deadline ]; do
       token=$(plex_tv GET "/api/v2/pins/$id" | jq -r '.authToken // empty' 2>/dev/null || true)
       [ -n "$token" ] && break
