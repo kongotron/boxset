@@ -26,11 +26,13 @@ of the optional preferences zip.
 
 ## First-run screens boxset should complete (same admin login everywhere)
 
-- [ ] Audiobookshelf: `POST /init`, then libraries for /data/media/audiobooks and podcasts.
-- [ ] Kavita: `POST /api/account/register`, then Comics and Books libraries with folder watching.
+- [x] Audiobookshelf: `POST /init`, then Audiobooks and Podcasts libraries (wiring/readers.ts).
+- [x] Kavita: `POST /api/account/register`, then Comics and Books libraries with folder watching.
+      Kavita 0.9 requires `metadataProvider` (no "none": 4 for comics, 2 for books).
 - [ ] Wizarr: `/setup/` form (CSRF), then connect the media server.
 - [ ] Tdarr: admin via seeded API key.
-- [ ] Pinchflat: no API; optional basic-auth login via env; onboarding stays manual.
+- [x] Pinchflat: basic-auth login via env; the installer makes a "Media center (Plex, Jellyfin)"
+      media profile through `pinchflat rpc` when it has none.
 - [ ] Seerr: needs a Plex (or Jellyfin) sign-in, see below.
 
 ## Plex sign-in during install (unlocks most of the rest)
@@ -50,7 +52,7 @@ when converting, hardware device, LAN without login.
 - [ ] Tdarr "Audio levelling (recipe D)" flow + on-demand library (exportable as JSON).
 - [ ] Kometa collections and overlays (needs the owner's own TMDb key).
 - [ ] Seerr: default profiles, `minimumAvailability: announced`, streaming region from time zone.
-- [ ] Pinchflat "Plex 1080p" media profile (DB only, fragile).
+- [x] Pinchflat media profile: done in the installer (always), see above.
 - [ ] Recyclarr `custom_formats` block (the junk formats at -10000); check adoption of the
       formats the preset already created.
 - [ ] Radarr certification country and UI date formats from the time zone (GB/IE).
@@ -77,3 +79,15 @@ FlareSolverr; MeTube; Plex Auto Languages env; Unpackerr.
   watched acting on real torrents.
 - Tautulli: seed `http_hashed_password = 0` with a plain password; its config upgrade
   hashes it on first start. Without that flag it assumes a hash and no login ever matches.
+
+## Tested end to end 2026-12-04 (VM, qBittorrent set to add torrents stopped)
+
+- LazyLibrarian: book found through Prowlarr, sent to qBittorrent (`books`), a test epub imported
+  to `media/books/Author/Title/`. Audiobook search took a 23 MB ebook pack until
+  `reject_minaudio = 50` (MB) and the reject word lists were seeded (always).
+- Kavita and Audiobookshelf: set up by the installer; a test comic and the imported book show up.
+- Lidarr: searches reach the indexers with music categories; qBittorrent test passes.
+- MeTube: downloads to `media/youtube`, owned by the box user.
+- Mylar3: indexers and qBittorrent in place, 139 comic results for a test query through Prowlarr;
+  adding a series needs the owner's own ComicVine key (still a to-do). Mylar tweaks from our own
+  stack seeded (always): ignore junk words, ignore cover-only releases, want upcoming issues.

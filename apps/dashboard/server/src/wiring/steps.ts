@@ -8,6 +8,7 @@ import type { Login, Secrets } from '../secrets.ts';
 import { ensureArrTag, ensureQbitClient, ensureRootFolder, importArrPreset, setArrAuth, type ArrKind, type ArrPreset } from './arr.ts';
 import { wireBazarr, type BazarrPreset } from './bazarr.ts';
 import { wireJellyfin } from './jellyfin.ts';
+import { wireAudiobookshelf, wireKavita } from './readers.ts';
 import { addIndexers, ensureApplication, ensureFlareSolverrProxy, ensureMinimumSeeders, ensureTag, type IndexerPreset } from './prowlarr.ts';
 import { Qbit } from './qbittorrent.ts';
 
@@ -270,6 +271,26 @@ export function buildSteps(config: BoxConfig): StepDef[] {
         const media = new Set<string>();
         for (const id of ctx.config.apps) for (const f of getApp(id).folders ?? []) if (f.media) media.add(f.media);
         return wireJellyfin(internalUrl(ctx.config, 'jellyfin'), { login: login(ctx, 'jellyfin'), mediaFolders: [...media], timezone: ctx.config.timezone }, ctx.fetch);
+      },
+    });
+  }
+
+  // Readers that let the first visitor make the admin account: boxset makes it first.
+  const readers: [string, string, typeof wireKavita][] = [
+    ['kavita', 'Kavita: admin login and Comics, Books libraries', wireKavita],
+    ['audiobookshelf', 'Audiobookshelf: admin login and Audiobooks, Podcasts libraries', wireAudiobookshelf],
+  ];
+  for (const [id, title, wire] of readers) {
+    if (!has(id)) continue;
+    steps.push({
+      id: `${id}-setup`,
+      app: id,
+      title,
+      deps: [],
+      async run(ctx) {
+        await ctx.waitForApp(id);
+        const folders = (getApp(id).folders ?? []).flatMap((f) => (f.media ? [f.media] : []));
+        return wire(internalUrl(ctx.config, id), { login: login(ctx, id), folders }, ctx.fetch);
       },
     });
   }

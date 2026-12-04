@@ -289,7 +289,23 @@ function qbitHostPort(config: BoxConfig): { host: string; port: string } {
 }
 
 export function lazyLibrarianIni(config: BoxConfig, apiKey: string): string {
-  const lines = ['[GENERAL]', 'ebook_dir = /data/media/books', 'audio_dir = /data/media/audiobooks', 'download_dir = /data/torrents/books', '', '[API]', 'api_enabled = True', `api_key = ${apiKey}`, ''];
+  const lines = [
+    '[GENERAL]',
+    'ebook_dir = /data/media/books',
+    'audio_dir = /data/media/audiobooks',
+    'download_dir = /data/torrents/books',
+    // Without these an audiobook search happily grabs an ebook pack with the same title.
+    'reject_words = audiobook, mp3, m4b, m4a',
+    'reject_audio = epub, mobi, azw3, pdf, cbz, cbr',
+    '',
+    '[Magazines]',
+    'reject_minaudio = 50',
+    '',
+    '[API]',
+    'api_enabled = True',
+    `api_key = ${apiKey}`,
+    '',
+  ];
   if (config.apps.includes('qbittorrent')) {
     const q = qbitHostPort(config);
     lines.push('[TORRENT]', 'tor_downloader_qbittorrent = True', '', '[QBITTORRENT]', `qbittorrent_host = ${q.host}`, `qbittorrent_port = ${q.port}`, 'qbittorrent_noauth = True', 'qbittorrent_label = books', '');
@@ -298,7 +314,19 @@ export function lazyLibrarianIni(config: BoxConfig, apiKey: string): string {
 }
 
 export function mylarIni(config: BoxConfig, apiKey: string): string {
-  const lines = ['[General]', 'destination_dir = /data/media/comics', '', '[API]', 'api_enabled = True', `api_key = ${apiKey}`, ''];
+  const lines = [
+    '[General]',
+    'destination_dir = /data/media/comics',
+    // From our own Mylar: skip junk and cover-only releases, want new issues as they come out.
+    'ignore_search_words = [".exe", ".iso", "pdf-xpost", "pdf", "ebook"]',
+    'ignore_covers = True',
+    'autowant_upcoming = True',
+    '',
+    '[API]',
+    'api_enabled = True',
+    `api_key = ${apiKey}`,
+    '',
+  ];
   if (config.apps.includes('qbittorrent')) {
     // Without enable_torrent_search / enable_torznab it ignores the indexers Prowlarr sends.
     lines.push('[Client]', 'torrent_downloader = 5', '', '[Torrents]', 'enable_torrents = True', 'enable_torrent_search = True', '', '[Torznab]', 'enable_torznab = True', '', '[qBittorrent]', `qbittorrent_host = ${internalUrl(config, 'qbittorrent')}`, 'qbittorrent_label = comics', 'qbittorrent_loadaction = default', '');

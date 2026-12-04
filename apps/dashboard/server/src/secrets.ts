@@ -4,7 +4,7 @@ import { randomSecret } from './crypto.ts';
 import { readJson, writeJson } from './fsx.ts';
 
 /** Apps whose login boxset sets itself. The password lives in config/dashboard/secrets.json. */
-export const MANAGED_LOGINS = ['sonarr', 'radarr', 'lidarr', 'prowlarr', 'bazarr', 'qbittorrent', 'jellyfin', 'tautulli'] as const;
+export const MANAGED_LOGINS = ['sonarr', 'radarr', 'lidarr', 'prowlarr', 'bazarr', 'qbittorrent', 'jellyfin', 'tautulli', 'kavita', 'audiobookshelf'] as const;
 
 export interface Login {
   username: string;

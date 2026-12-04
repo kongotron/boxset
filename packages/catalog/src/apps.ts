@@ -513,7 +513,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'audiobookshelf',
-    login: 'first-visit',
+    login: 'admin',
     name: 'Audiobookshelf',
     category: 'extras',
     description: 'Audiobook and podcast server with apps that remember where you stopped.',
@@ -532,7 +532,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'kavita',
-    login: 'first-visit',
+    login: 'admin',
     name: 'Kavita',
     category: 'extras',
     description: 'Reader for comics, manga and ebooks in the browser.',
