@@ -54,7 +54,7 @@ async function main(argv: string[]): Promise<number> {
     const notStarted = new Set((process.env.BOXSET_NOT_STARTED ?? '').split(',').filter(Boolean));
     const state = new StateStore(paths.state);
     const steps = (c: typeof config): StepDef[] =>
-      (prefs ? preferenceSteps(c) : buildSteps(c)).map((d) =>
+      (prefs ? preferenceSteps(c) : buildSteps(c, { plexSignedIn: !!process.env.PLEX_TOKEN })).map((d) =>
         notStarted.has(d.app)
           ? { ...d, run: async () => { throw new Error('not started yet (fill in the VPN details and run the installer again)'); } }
           : d,
@@ -65,7 +65,7 @@ async function main(argv: string[]): Promise<number> {
       state,
       steps,
       config: () => config,
-      context: (c) => createContext(paths, c, readSecrets(paths.secrets), { timeoutMs: 5 * 60_000 }),
+      context: (c) => createContext(paths, c, readSecrets(paths.secrets), { timeoutMs: 5 * 60_000, plexToken: process.env.PLEX_TOKEN || undefined }),
       onStep: (d, status, detail) => line(status, d, detail),
     });
     // Every step is an idempotent "make sure": run them all again each time.

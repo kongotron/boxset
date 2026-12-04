@@ -9,6 +9,8 @@ import type { Login, Secrets } from '../secrets.ts';
 import { ensureArrTag, ensureQbitClient, setArrRegion, ensureRootFolder, importArrPreset, setArrAuth, type ArrKind, type ArrPreset } from './arr.ts';
 import { wireBazarr, type BazarrPreset } from './bazarr.ts';
 import { countryFor, wireJellyfin } from './jellyfin.ts';
+import { ensureArrPlexConnection, plexClient, wirePlex } from './plex.ts';
+import { service, wireSeerr } from './seerr.ts';
 import { wireAudiobookshelf, wireKavita } from './readers.ts';
 import { addIndexers, ensureApplication, ensureFlareSolverrProxy, ensureMinimumSeeders, ensureTag, type IndexerPreset } from './prowlarr.ts';
 import { Qbit } from './qbittorrent.ts';
@@ -37,13 +39,15 @@ export interface WireContext {
   waitForApp(id: string): Promise<void>;
   /** Waits until the app has written its API key to disk. */
   apiKey(id: string): Promise<string>;
+  /** The owner's Plex account token, when they signed in by link during install. */
+  plexToken?: string;
 }
 
 export function createContext(
   paths: Paths,
   config: BoxConfig,
   secrets: Secrets,
-  opts: { fetch?: typeof fetch; timeoutMs?: number; pollMs?: number } = {},
+  opts: { fetch?: typeof fetch; timeoutMs?: number; pollMs?: number; plexToken?: string } = {},
 ): WireContext {
   const doFetch = opts.fetch ?? fetch;
   const timeoutMs = opts.timeoutMs ?? 10 * 60_000;
@@ -53,6 +57,7 @@ export function createContext(
     config,
     secrets,
     fetch: doFetch,
+    plexToken: opts.plexToken,
     async waitForApp(id) {
       const url = internalUrl(config, id) + getApp(id).healthPath;
       const until = Date.now() + timeoutMs;
@@ -104,7 +109,7 @@ function login(ctx: WireContext, id: string): Login {
 }
 
 /** The setup checklist for a config, in display order. */
-export function buildSteps(config: BoxConfig): StepDef[] {
+export function buildSteps(config: BoxConfig, opts: { plexSignedIn?: boolean } = {}): StepDef[] {
   const has = (id: string) => config.apps.includes(id);
   const steps: StepDef[] = [];
   const qbitStep = has('qbittorrent') ? ['qbittorrent-setup'] : [];
@@ -297,6 +302,64 @@ export function buildSteps(config: BoxConfig): StepDef[] {
     });
   }
 
+  if (has('plex') && opts.plexSignedIn) {
+    steps.push({
+      id: 'plex-setup',
+      app: 'plex',
+      title: 'Plex: libraries and library scanning',
+      deps: [],
+      async run(ctx) {
+        if (!ctx.plexToken) return { status: 'manual', detail: 'Not signed in to Plex; add libraries in Plex yourself.' };
+        await ctx.waitForApp('plex');
+        const media = new Set<string>();
+        for (const id of ctx.config.apps) for (const f of getApp(id).folders ?? []) if (f.media) media.add(f.media);
+        const language = ['GB', 'IE'].includes(countryFor(ctx.config.timezone)) ? 'en-GB' : 'en-US';
+        return wirePlex(internalUrl(ctx.config, 'plex'), { token: ctx.plexToken, folders: [...media], language }, ctx.fetch);
+      },
+    });
+    for (const kind of ['sonarr', 'radarr'] as const) {
+      if (!has(kind)) continue;
+      steps.push({
+        id: `${kind}-plex`,
+        app: kind,
+        title: `${getApp(kind).name}: tell Plex about new downloads`,
+        deps: ['plex-setup', `${kind}-auth`],
+        async run(ctx) {
+          return ensureArrPlexConnection(await arrClient(ctx, kind), { host: 'host.docker.internal', port: getApp('plex').port!, token: ctx.plexToken! });
+        },
+      });
+    }
+  }
+
+  if (has('seerr') && has('plex') && opts.plexSignedIn) {
+    steps.push({
+      id: 'seerr-setup',
+      app: 'seerr',
+      title: 'Seerr: sign-in with Plex, connect Plex, Sonarr and Radarr',
+      deps: ['plex-setup', ...(['sonarr', 'radarr'] as const).filter(has).map((k) => `${k}-rootfolder`)],
+      async run(ctx) {
+        await ctx.waitForApp('seerr');
+        const plexBase = internalUrl(ctx.config, 'plex');
+        const id = await plexClient(plexBase, ctx.plexToken!, ctx.fetch).get<{ MediaContainer: { machineIdentifier: string; friendlyName?: string } }>('/');
+        const target = async (kind: 'sonarr' | 'radarr', profiles: string[], anime: string[], folder: string) => {
+          if (!has(kind)) return undefined;
+          const { host, port } = hostPort(internalUrl(ctx.config, kind));
+          return { hostname: host, port, apiKey: await ctx.apiKey(kind), profiles, animeProfiles: anime, rootFolder: `/data/media/${folder}` };
+        };
+        return wireSeerr(
+          internalUrl(ctx.config, 'seerr'),
+          {
+            plexToken: ctx.plexToken!,
+            plex: { hostname: 'host.docker.internal', port: getApp('plex').port!, machineId: id.MediaContainer.machineIdentifier, name: id.MediaContainer.friendlyName ?? 'Plex' },
+            sonarr: await target('sonarr', ['Prefer - 1080', 'HD-1080p'], ['Prefer - 1080 - Anime', 'Prefer - 1080', 'HD-1080p'], 'tv'),
+            radarr: await target('radarr', ['Movies - 1080', 'HD-1080p'], [], 'movies'),
+          },
+          ctx.fetch,
+        );
+      },
+    });
+  }
+
   // Readers that let the first visitor make the admin account: boxset makes it first.
   const readers: [string, string, typeof wireKavita][] = [
     ['kavita', 'Kavita: admin login and Comics, Books libraries', wireKavita],
@@ -317,7 +380,7 @@ export function buildSteps(config: BoxConfig): StepDef[] {
     });
   }
 
-  for (const step of manualSteps(config)) steps.push(step);
+  for (const step of manualSteps(config, opts)) steps.push(step);
   return steps;
 }
 
@@ -341,6 +404,39 @@ export function preferenceSteps(config: BoxConfig): StepDef[] {
         const preset = loadPreset<ArrPreset>(ctx.paths, ctx.config, kind);
         if (!preset) return `No preferences for ${name} in this set`;
         return importArrPreset(await arrClient(ctx, kind), preset);
+      },
+    });
+  }
+  if (has('seerr')) {
+    steps.push({
+      id: 'seerr-preferences',
+      app: 'seerr',
+      title: 'Seerr: request with our profiles; films can be requested once announced',
+      // After the profiles exist (the import removes the built-in ones Seerr may point at).
+      deps: (['sonarr', 'radarr'] as const).filter(has).map((k) => `${k}-presets`),
+      async run(ctx) {
+        await ctx.waitForApp('seerr');
+        const c = client(`${internalUrl(ctx.config, 'seerr')}/api/v1`, { headers: { 'X-Api-Key': await ctx.apiKey('seerr') } }, ctx.fetch);
+        const pub = await c.get<{ initialized?: boolean }>('/settings/public');
+        if (!pub.initialized) return 'Seerr is not set up yet (sign in with Plex first); nothing to change';
+        const out: string[] = [];
+        for (const kind of ['sonarr', 'radarr'] as const) {
+          if (!has(kind)) continue;
+          const preset = loadPreset<ArrPreset>(ctx.paths, ctx.config, kind);
+          const { host, port } = hostPort(internalUrl(ctx.config, kind));
+          out.push(
+            await service(c, kind, {
+              hostname: host,
+              port,
+              apiKey: await ctx.apiKey(kind),
+              profiles: [preset?.defaultProfile ?? ''],
+              animeProfiles: kind === 'sonarr' ? ['Prefer - 1080 - Anime', preset?.defaultProfile ?? ''] : [],
+              rootFolder: `/data/media/${kind === 'sonarr' ? 'tv' : 'movies'}`,
+              minimumAvailability: 'announced',
+            }),
+          );
+        }
+        return out.join(', ');
       },
     });
   }
@@ -421,7 +517,7 @@ export function preferenceSteps(config: BoxConfig): StepDef[] {
   return steps;
 }
 
-function manualSteps(config: BoxConfig): StepDef[] {
+function manualSteps(config: BoxConfig, opts: { plexSignedIn?: boolean } = {}): StepDef[] {
   const has = (id: string) => config.apps.includes(id);
   const out: StepDef[] = [];
   const manual = (app: string, title: string, detail: string) =>
@@ -432,10 +528,11 @@ function manualSteps(config: BoxConfig): StepDef[] {
     .map((id) => `${getApp(id).name}: ${internalUrl(config, id)} (API key in ${getApp(id).name} > Settings > General)`)
     .join('; ');
 
-  if (has('seerr')) {
+  if (has('seerr') && !(opts.plexSignedIn && has('plex'))) {
     manual('seerr', 'Seerr', `${getApp('seerr').manualSteps} Under Settings > Services add ${arrLines}.`);
   }
-  if (has('tautulli')) {
+  // With a Plex sign-in the installer links Tautulli itself (tautulli_link_plex).
+  if (has('tautulli') && !(opts.plexSignedIn && has('plex'))) {
     manual('tautulli', 'Tautulli', 'Open it and sign in with your Plex account. Plex server address: host.docker.internal, port 32400.');
   }
   if (has('mylar3')) {

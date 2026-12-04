@@ -938,10 +938,11 @@ write_config() {
     [ -n "$key" ] || key=$(hex_key)
     keys+=("${id^^}_API_KEY" "$key")
   done
-  local gluetun_key plex_token tdarr_key
+  local gluetun_key plex_token tdarr_key plex_client
   gluetun_key=$(env_get "$env" GLUETUN_API_KEY); gluetun_key=${gluetun_key:-$(random_secret 32)}
   tdarr_key=$(env_get "$env" TDARR_API_KEY); tdarr_key=${tdarr_key:-tapi_$(hex_key)}
   plex_token=$(env_get "$env" PLEX_TOKEN)
+  plex_client=$(env_get "$env" PLEX_CLIENT_ID)
   (
     umask 077
     {
@@ -953,6 +954,7 @@ write_config() {
       env_line RENDER_GID "${RENDER_GID:-}"
       env_line GLUETUN_API_KEY "$gluetun_key"
       env_line PLEX_TOKEN "$plex_token"
+      env_line PLEX_CLIENT_ID "$plex_client"
       env_line TDARR_API_KEY "$tdarr_key"
       env_line PLEX_CLAIM ''
       local i
@@ -1205,27 +1207,81 @@ start_apps() {
     fi
     warn "Could not check for newer versions (the download site is busy); using the ones already here."
   fi
-  ask_plex_claim
+  plex_sign_in
   info "Starting them"
   compose up -d --remove-orphans "${start[@]}" </dev/null 2>&1 | grep -iE 'error|warn' || true
   [ ${#skipped[@]} -eq 0 ] || warn "Not started until the VPN details are filled in: $(names_of "$(printf '%s\n' "${skipped[@]}" | jq -Rnc '[inputs]')")"
   wait_healthy "${start[@]}"
+  plex_claim_running
   [ ${#later[@]} -eq 0 ] || info "Starts after setup: $(names_of "$(printf '%s\n' "${later[@]}" | jq -Rnc '[inputs]')")"
 }
 
-ask_plex_claim() {
-  jq -e '.apps | index("plex")' "$INSTALL_DIR/boxset.json" >/dev/null || return 0
-  if grep -qs 'PlexOnlineToken="[^"]' "$INSTALL_DIR/config/plex/Library/Application Support/Plex Media Server/Preferences.xml"; then return 0; fi
-  local claim
-  claim=$(answer '.plexClaim')
-  if [ -z "$claim" ] && [ "$CAN_ASK" = 1 ]; then
-    info "Link Plex to your account now (optional): sign in at ${B}https://plex.tv/claim${N}, copy the code"
-    info "(it lasts 4 minutes) and paste it here. Or press Enter and sign in from Plex itself later."
-    ask claim "Plex claim code" ''
+# Plex sign-in by link (Plex's PIN flow, as Overseerr and friends use): the owner opens a link
+# and signs in; we get an account token, link (claim) the server with it, and the setup tool
+# uses it for libraries, Sonarr/Radarr "update Plex", Tautulli and Seerr.
+PLEX_TV=${BOXSET_PLEX_TV:-https://plex.tv}
+plex_tv() { # method path [token] -> JSON
+  local h=(-H 'Accept: application/json' -H "X-Plex-Product: boxset" -H "X-Plex-Client-Identifier: $PLEX_CLIENT_ID")
+  [ -z "${3:-}" ] || h+=(-H "X-Plex-Token: $3")
+  curl -fsS -m 20 -X "$1" "${h[@]}" "$PLEX_TV$2" </dev/null
+}
+plex_prefs() { echo "$INSTALL_DIR/config/plex/Library/Application Support/Plex Media Server/Preferences.xml"; }
+plex_linked() { grep -qs 'PlexOnlineToken="[^"]' "$(plex_prefs)"; }
+
+plex_sign_in() {
+  has_app plex || return 0
+  plex_linked && return 0
+  local env=$INSTALL_DIR/.env token
+  token=$(env_get "$env" PLEX_TOKEN)
+  PLEX_CLIENT_ID=$(env_get "$env" PLEX_CLIENT_ID)
+  [ -n "$PLEX_CLIENT_ID" ] || { PLEX_CLIENT_ID=boxset-$(hex_key); env_set PLEX_CLIENT_ID "$PLEX_CLIENT_ID"; }
+  if [ -z "$token" ]; then
+    local a; a=$(answer '.plexSignIn')
+    [ "$a" = false ] && return 0
+    { [ "$CAN_ASK" = 1 ] || [ "$a" = true ]; } || return 0
+    local pin id code link deadline=$((SECONDS + 600))
+    pin=$(plex_tv POST '/api/v2/pins?strong=true') || { warn "Could not reach plex.tv; sign in from Plex itself later."; return 0; }
+    id=$(jq -r .id <<<"$pin"); code=$(jq -r .code <<<"$pin")
+    link="https://app.plex.tv/auth#?clientID=$PLEX_CLIENT_ID&code=$code&context%5Bdevice%5D%5Bproduct%5D=boxset"
+    info "Link Plex to your Plex account (recommended: boxset then sets up its libraries and"
+    info "connects Sonarr, Radarr, Tautulli and Seerr). Open this link on any device and sign in:"
+    printf '\n   %s\n\n' "$link" >&2
+    if [ "$CAN_ASK" = 1 ]; then info "Waiting for you to sign in (up to 10 minutes). Press Enter to skip."
+    else info "Waiting for you to sign in (up to 10 minutes)."; fi
+    while [ $SECONDS -lt $deadline ]; do
+      token=$(plex_tv GET "/api/v2/pins/$id" | jq -r '.authToken // empty' 2>/dev/null || true)
+      [ -n "$token" ] && break
+      if [ "$CAN_ASK" = 1 ]; then
+        if read -r -t 3 _ </dev/tty 2>/dev/null; then info "Skipped: sign in from Plex itself later."; return 0; fi
+      else
+        sleep 3
+      fi
+    done
+    [ -n "$token" ] || { warn "No sign-in arrived; sign in from Plex itself later."; return 0; }
+    env_set PLEX_TOKEN "$token"
+    ok "Signed in to Plex"
   fi
-  [ -n "$claim" ] || return 0
-  [[ $claim == claim-* ]] || { warn "That does not look like a claim code (claim-...); skipping."; return 0; }
-  env_set PLEX_CLAIM "$claim"
+  # Linux Plex claims itself on first start from PLEX_CLAIM (valid 4 minutes): fetch one now.
+  local claim
+  claim=$(plex_tv GET /api/claim/token.json "$token" | jq -r '.token // empty' 2>/dev/null || true)
+  [ -n "$claim" ] && env_set PLEX_CLAIM "$claim"
+}
+
+# A Plex that is already running unlinked (a re-run) is claimed through its own API instead.
+plex_claim_running() {
+  has_app plex || return 0
+  plex_linked && return 0
+  local token claim i
+  token=$(env_get "$INSTALL_DIR/.env" PLEX_TOKEN)
+  [ -n "$token" ] || return 0
+  PLEX_CLIENT_ID=$(env_get "$INSTALL_DIR/.env" PLEX_CLIENT_ID)
+  for i in $(seq 1 20); do plex_linked && break
+    claim=$(plex_tv GET /api/claim/token.json "$token" | jq -r '.token // empty' 2>/dev/null || true)
+    [ -n "$claim" ] && curl -fsS -m 20 -X POST "http://127.0.0.1:32400/myplex/claim?token=$claim" </dev/null >/dev/null 2>&1 || true
+    sleep 3
+  done
+  if plex_linked; then ok "Plex is linked to your account"; else warn "Plex did not link to your account; sign in at http://${LAN_IP:-localhost}:32400/web"; fi
+  env_set PLEX_CLAIM ''
 }
 
 # Poll each app until it answers (or, with no web page, is running). Prints one line each.
@@ -1324,9 +1380,43 @@ plex_followup() {
   fi
   env_set PLEX_TOKEN "$token"
   ok "Plex is linked to an account"
+  tautulli_link_plex "$token"
   if has_app plex-auto-languages; then
     if compose up -d plex-auto-languages </dev/null >/dev/null 2>&1; then ok "Plex Auto Languages started"
     else warn "Plex Auto Languages did not start (docker logs plex-auto-languages)"; fi
+  fi
+}
+
+# ini_set file key value: replace "key = ..." where it already is (Tautulli writes every key on first start).
+ini_set() { local v=${3//\\/\\\\}; v=${v//&/\\&}; v=${v//|/\\|}; sed -i "s|^$2 = .*|$2 = $v|" "$1"; }
+
+# Tautulli has no API for its Plex server: write it into config.ini while it is stopped, the same
+# keys its first-run wizard saves, reaching Plex the way every other app does.
+tautulli_link_plex() {
+  has_app tautulli || return 0
+  local ini=$INSTALL_DIR/config/tautulli/config.ini token=$1 id name
+  [ -f "$ini" ] || return 0
+  grep -q '^first_run_complete = 1' "$ini" && grep -q '^pms_identifier = [0-9a-f]' "$ini" && return 0
+  id=$(curl -fsS -m 10 http://127.0.0.1:32400/identity </dev/null 2>/dev/null | sed -n 's/.*machineIdentifier="\([^"]*\)".*/\1/p')
+  name=$(curl -fsS -m 10 -H "X-Plex-Token: $token" http://127.0.0.1:32400/ </dev/null 2>/dev/null | sed -n 's/.*friendlyName="\([^"]*\)".*/\1/p' | head -n1)
+  [ -n "$id" ] || { warn "Tautulli: could not read Plex's server id; finish its setup in Tautulli"; return 0; }
+  compose stop tautulli </dev/null >/dev/null 2>&1 || true
+  ini_set "$ini" pms_ip host.docker.internal
+  ini_set "$ini" pms_port 32400
+  ini_set "$ini" pms_ssl 0
+  ini_set "$ini" pms_is_remote 0
+  ini_set "$ini" pms_url http://host.docker.internal:32400
+  ini_set "$ini" pms_url_manual 0
+  ini_set "$ini" pms_token "$token"
+  ini_set "$ini" pms_identifier "$id"
+  ini_set "$ini" pms_name "${name:-Plex}"
+  ini_set "$ini" pms_web_url https://app.plex.tv/desktop
+  ini_set "$ini" first_run_complete 1
+  if compose start tautulli </dev/null >/dev/null 2>&1; then
+    ok "Tautulli: connected to Plex${name:+ ($name)}"
+    TAUTULLI_LINKED=1
+  else
+    warn "Tautulli did not start again (docker logs tautulli)"
   fi
 }
 

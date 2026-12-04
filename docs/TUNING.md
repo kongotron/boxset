@@ -37,6 +37,14 @@ of the optional preferences zip.
 
 ## Plex sign-in during install (unlocks most of the rest)
 
+Built 2026-12-04, waiting on a real sign-in test: `plex_sign_in` (PIN link, polls up to 10 min,
+Enter skips; answers `plexSignIn`), claims the server (PLEX_CLAIM before first start, or
+/myplex/claim when already running), then `plex-setup` (libraries + scan prefs), `<arr>-plex`
+(Plex connection), `seerr-setup` (Plex admin, Plex + libraries, Sonarr/Radarr, initialize),
+`seerr-preferences` (preset profiles, minimumAvailability announced), and `tautulli_link_plex`
+(config.ini while stopped). Still to do with the token: Wizarr, Kometa, Plex prefs (LAN without
+login, transcoder).
+
 Decided 2026-12-03: do it. Replace the claim-code prompt with Plex's PIN sign-in: show a link, the owner signs in,
 the installer receives a token and claims the server. With the token boxset can:
 create the TV and Movies libraries, set server preferences, add "Update Plex" connections

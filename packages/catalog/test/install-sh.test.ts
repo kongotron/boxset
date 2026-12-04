@@ -1,7 +1,7 @@
 // Tests for the logic inside install.sh, run through bash with BOXSET_LIB=1 (functions
 // loaded, nothing executed). Needs bash and jq, like the installer itself.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -83,6 +83,58 @@ describe('install.sh', () => {
     expect(r.apps.map((a: { id: string }) => a.id)).toEqual(['sonarr', 'plex', 'jovi']);
     expect(r.apps.find((a: { id: string }) => a.id === 'plex')).toMatchObject({ login: 'account', url: 'http://192.168.1.61:32400/web' });
     expect(json).not.toMatch(/password|api_?key|token/i);
+  });
+
+  it('signs in to Plex by link: shows the link, waits for the token, then fetches a claim', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'boxset-plex-pin-'));
+    writeFileSync(join(dir, 'boxset.json'), JSON.stringify({ apps: ['plex'] }));
+    writeFileSync(join(dir, '.env'), '');
+    writeFileSync(join(dir, 'answers.json'), JSON.stringify({ plexSignIn: true }));
+    // Fake plex.tv: a PIN, no token on the first poll, a token on the second, then a claim.
+    const out = sh(`INSTALL_DIR="${dir}"; ANSWERS="${dir}/answers.json"; CAN_ASK=0; polls=0
+      sleep() { :; }
+      plex_tv() { echo "$1 $2 \${3:-}" >>"${dir}/calls"
+        case "$2" in
+          /api/v2/pins?strong=true) echo '{"id":42,"code":"abcd"}' ;;
+          /api/v2/pins/42) if [ -s "${dir}/polled" ]; then echo '{"authToken":"tok123"}'; else echo x >"${dir}/polled"; echo '{"authToken":null}'; fi ;;
+          /api/claim/token.json) echo '{"token":"claim-xyz"}' ;;
+        esac; }
+      plex_sign_in 2>&1; echo "TOKEN=$(env_get "${dir}/.env" PLEX_TOKEN) CLAIM=$(env_get "${dir}/.env" PLEX_CLAIM) CID=$(env_get "${dir}/.env" PLEX_CLIENT_ID)"; cat "${dir}/calls"`);
+    expect(out).toMatch(/https:\/\/app\.plex\.tv\/auth#\?clientID=boxset-[0-9a-f]{32}&code=abcd/);
+    expect(out).toMatch(/TOKEN=tok123 CLAIM=claim-xyz CID=boxset-[0-9a-f]{32}/);
+    expect(out).toContain('GET /api/claim/token.json tok123');
+  });
+
+  it('links Tautulli to Plex through its config.ini while it is stopped', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'boxset-tautulli-'));
+    writeFileSync(join(dir, 'boxset.json'), JSON.stringify({ apps: ['plex', 'tautulli'] }));
+    mkdirSync(join(dir, 'config/tautulli'), { recursive: true });
+    const ini = ['[General]', 'first_run_complete = 0', '[PMS]', 'pms_identifier = ""', 'pms_ip = 127.0.0.1', 'pms_is_remote = 0', 'pms_name = ""',
+      'pms_port = 32400', 'pms_token = ""', 'pms_ssl = 0', 'pms_url = ""', 'pms_url_manual = 0', 'pms_web_url = ""', ''].join('\n');
+    writeFileSync(join(dir, 'config/tautulli/config.ini'), ini);
+    const out = sh(`INSTALL_DIR="${dir}"
+      curl() { case "$*" in *identity*) echo '<MediaContainer machineIdentifier="abc123def" version="1"/>' ;; *) echo '<MediaContainer friendlyName="Box & Co" x="1">' ;; esac; }
+      compose() { echo "compose $*" >>"${dir}/calls"; }
+      tautulli_link_plex 'tok/en&1' 2>&1; cat "${dir}/calls"; cat "${dir}/config/tautulli/config.ini"`);
+    expect(out).toContain('compose stop tautulli');
+    expect(out).toContain('compose start tautulli');
+    expect(out).toContain('pms_identifier = abc123def');
+    expect(out).toContain('pms_ip = host.docker.internal');
+    expect(out).toContain('pms_url = http://host.docker.internal:32400');
+    expect(out).toContain('pms_token = tok/en&1');
+    expect(out).toContain('pms_name = Box & Co');
+    expect(out).toContain('first_run_complete = 1');
+  });
+
+  it('skips Plex sign-in when the answers say no', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'boxset-plex-no-'));
+    writeFileSync(join(dir, 'boxset.json'), JSON.stringify({ apps: ['plex'] }));
+    writeFileSync(join(dir, '.env'), '');
+    writeFileSync(join(dir, 'answers.json'), JSON.stringify({ plexSignIn: false }));
+    const out = sh(`INSTALL_DIR="${dir}"; ANSWERS="${dir}/answers.json"; CAN_ASK=0
+      plex_tv() { echo CALLED; }; plex_sign_in 2>&1; echo "TOKEN=[$(env_get "${dir}/.env" PLEX_TOKEN)]"`);
+    expect(out).not.toContain('CALLED');
+    expect(out).toContain('TOKEN=[]');
   });
 
   describe('disk detection', () => {
