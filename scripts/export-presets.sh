@@ -19,6 +19,7 @@ for e in qualityprofile metadataprofile config/naming config/mediamanagement qua
 for e in indexer tag indexerproxy; do get prowlarr 9696 "$PK" v1 "$e"; done
 curl -sf http://127.0.0.1:8080/api/v2/app/preferences >"$D/qbit-preferences.json"
 cp "$HOME/docker/bazarr/config/config.yaml" "$D/bazarr-config.yaml"
+cp "$HOME/docker/recyclarr/configs/recyclarr.yml" "$D/recyclarr.yml" 2>/dev/null || true
 tar -C "$D" -czf - .
 REMOTE
 echo "exported to $OUT"

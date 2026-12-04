@@ -53,13 +53,17 @@ when converting, hardware device, LAN without login.
 - [ ] Kometa collections and overlays (needs the owner's own TMDb key).
 - [ ] Seerr: default profiles, `minimumAvailability: announced`, streaming region from time zone.
 - [x] Pinchflat media profile: done in the installer (always), see above.
-- [ ] Recyclarr `custom_formats` block (the junk formats at -10000); check adoption of the
-      formats the preset already created.
-- [ ] Radarr certification country and UI date formats from the time zone (GB/IE).
-- [ ] Remove the stock arr quality profiles that are not in the preset.
-- [ ] qBittorrent: `category_changed_tmm_enabled`, `save_path_changed_tmm_enabled`,
-      `dont_count_slow_torrents` (always), `max_active_checking_torrents` (prefs).
-- [ ] LazyLibrarian Torznab minimum seeders 5.
+- [x] Recyclarr `custom_formats` block (prefs): `recyclarr.json` (TRaSH ids from our own
+      Recyclarr) scored -10000 in every profile. Recyclarr adopts the formats the preset made
+      ("already existed ... replaced", unchanged), tested 2026-12-04.
+- [x] Day-first dates (all but the US) for Sonarr/Radarr/Lidarr and Radarr film ratings from the
+      time zone (always: `<app>-regional`).
+- [x] Remove the stock arr quality profiles that are not in the preset and not in use (prefs);
+      the preset itself keeps only the profiles our library uses (Radarr 21 -> 8, Sonarr 8 -> 7).
+      Lidarr root folder now defaults to the preset's Standard profiles.
+- [x] qBittorrent: automatic management on category/path change and incomplete folder (always);
+      slow torrents not counted, 2 checking at once, programs (*.exe etc.) never downloaded (prefs).
+- [x] LazyLibrarian Torznab minimum seeders 5 (comes from Prowlarr's app profile).
 
 ## With the VPN (paused)
 

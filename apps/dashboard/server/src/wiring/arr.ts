@@ -43,6 +43,35 @@ export function importableMetadataProfiles(preset: ArrPreset): Obj[] {
   return (preset.metadataProfiles ?? []).filter((p) => lower(p.name) !== 'none');
 }
 
+// The profiles Sonarr, Radarr and Lidarr create on a new install. Next to a preset they are
+// clutter (Radarr ended up with 26 profiles), so the ones the preset does not include go,
+// unless something already uses them.
+const STOCK_PROFILES = new Set(['any', 'sd', 'hd-720p', 'hd-1080p', 'ultra-hd', 'hd - 720p/1080p', 'lossless', 'standard']);
+
+export async function removeStockProfiles(c: Client, keep: string[]): Promise<string[]> {
+  const used = new Set<number>();
+  for (const path of ['/movie', '/series', '/artist', '/importlist']) {
+    try {
+      for (const item of await c.get<Obj[]>(path)) if (item.qualityProfileId) used.add(item.qualityProfileId);
+    } catch {
+      // Each app only has some of these.
+    }
+  }
+  try {
+    for (const r of await c.get<Obj[]>('/rootfolder')) if (r.defaultQualityProfileId) used.add(r.defaultQualityProfileId);
+  } catch {
+    // Not every app has root folder defaults.
+  }
+  const removed: string[] = [];
+  for (const p of await c.get<Obj[]>('/qualityprofile')) {
+    const name = lower(p.name);
+    if (!STOCK_PROFILES.has(name) || keep.includes(name) || used.has(p.id)) continue;
+    await c.request(`/qualityprofile/${p.id}`, { method: 'DELETE' });
+    removed.push(p.name);
+  }
+  return removed;
+}
+
 /** Imports a preset bundle. Everything is matched by name, so running it again updates in place. */
 export async function importArrPreset(c: Client, preset: ArrPreset): Promise<string> {
   const done: string[] = [];
@@ -98,6 +127,25 @@ export async function importArrPreset(c: Client, preset: ArrPreset): Promise<str
       else await c.post('/metadataprofile', withoutId(p));
     }
     done.push(`${metadataProfiles.length} metadata profiles`);
+  }
+
+  // Lidarr root folders carry the profiles new artists get; point them at the preset's defaults.
+  if (preset.defaultProfile) {
+    const qp = (await c.get<Obj[]>('/qualityprofile')).find((p) => lower(p.name) === lower(preset.defaultProfile));
+    const mp = preset.defaultMetadataProfile
+      ? (await c.get<Obj[]>('/metadataprofile').catch(() => [] as Obj[])).find((p) => lower(p.name) === lower(preset.defaultMetadataProfile))
+      : undefined;
+    for (const r of await c.get<Obj[]>('/rootfolder').catch(() => [] as Obj[])) {
+      if (!('defaultQualityProfileId' in r) || !qp) continue;
+      if (r.defaultQualityProfileId === qp.id && (!mp || r.defaultMetadataProfileId === mp.id)) continue;
+      await c.put(`/rootfolder/${r.id}`, { ...r, defaultQualityProfileId: qp.id, ...(mp ? { defaultMetadataProfileId: mp.id } : {}) });
+      done.push(`new artists get ${qp.name}`);
+    }
+  }
+
+  if (preset.qualityProfiles?.length) {
+    const removed = await removeStockProfiles(c, preset.qualityProfiles.map((p) => lower(p.name)));
+    if (removed.length) done.push(`removed unused built-in profiles ${removed.join(', ')}`);
   }
 
   if (preset.naming) {
@@ -221,4 +269,33 @@ export async function ensureArrTag(c: Client, label: string): Promise<{ id: numb
   if (found) return { id: found.id, created: false };
   const made = await c.post<Obj>('/tag', { label });
   return { id: made.id, created: true };
+}
+
+/**
+ * Dates the way the owner writes them (day first everywhere but the US) and, in Radarr, film
+ * ratings from their country. `country` is an ISO code from the time zone, '' when unknown.
+ */
+export async function setArrRegion(c: Client, country: string): Promise<string> {
+  const notes: string[] = [];
+  if (country !== 'US') {
+    const ui = await c.get<Obj>('/config/ui');
+    const want = { calendarWeekColumnHeader: 'ddd DD/MM', shortDateFormat: 'DD MMM YYYY', longDateFormat: 'dddd, D MMMM YYYY' };
+    if (Object.entries(want).some(([k, v]) => ui[k] !== v)) await c.put(`/config/ui/${ui.id}`, { ...ui, ...want });
+    notes.push('day-first dates');
+  } else {
+    notes.push('US dates');
+  }
+  if (country) {
+    try {
+      const meta = await c.get<Obj>('/config/metadata');
+      if ('certificationCountry' in meta) {
+        const cc = country.toLowerCase();
+        if (meta.certificationCountry !== cc) await c.put(`/config/metadata/${meta.id}`, { ...meta, certificationCountry: cc });
+        notes.push(`${country} film ratings`);
+      }
+    } catch {
+      // Only Radarr has film ratings.
+    }
+  }
+  return notes.join(', ');
 }

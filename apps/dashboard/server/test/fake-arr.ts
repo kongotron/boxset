@@ -19,6 +19,8 @@ export function fakeArr(seed: { customFormats?: Obj[]; profiles?: Obj[] } = {}) 
     mediamanagement: { id: 1, copyUsingHardlinks: false } as Obj,
     downloadclient: [] as Obj[],
     rootfolder: [] as Obj[],
+    ui: { id: 1, calendarWeekColumnHeader: 'ddd M/D', shortDateFormat: 'MMM D YYYY', longDateFormat: 'dddd, MMMM D YYYY', timeFormat: 'h(:mm)a' } as Obj,
+    metadata: { id: 1, certificationCountry: 'us' } as Obj,
     host: { id: 1, authenticationMethod: 'none', authenticationRequired: 'enabled', username: '', password: '' } as Obj,
   };
   const calls: string[] = [];
@@ -39,6 +41,10 @@ export function fakeArr(seed: { customFormats?: Obj[]; profiles?: Obj[] } = {}) 
       if (i < 0) throw new Error('not found');
       arr[i] = { ...body, id: idOf(path) };
       return arr[i];
+    },
+    [`DELETE /api/v3/${name}/:id`]: ({ path }: { path: string }) => {
+      const arr = list(name);
+      arr.splice(arr.findIndex((r) => r.id === idOf(path)), 1);
     },
   });
   const validateProfile = (p: Obj) => {
@@ -63,6 +69,10 @@ export function fakeArr(seed: { customFormats?: Obj[]; profiles?: Obj[] } = {}) 
       'PUT /api/v3/config/naming/:id': ({ body }) => (db.naming = body),
       'GET /api/v3/config/mediamanagement': () => db.mediamanagement,
       'PUT /api/v3/config/mediamanagement/:id': ({ body }) => (db.mediamanagement = body),
+      'GET /api/v3/config/ui': () => db.ui,
+      'PUT /api/v3/config/ui/:id': ({ body }) => (db.ui = body),
+      'GET /api/v3/config/metadata': () => db.metadata,
+      'PUT /api/v3/config/metadata/:id': ({ body }) => (db.metadata = body),
       'GET /api/v3/config/host': () => db.host,
       'PUT /api/v3/config/host/:id': ({ body }) => (db.host = body),
       'GET /api/v3/downloadclient/schema': () => [

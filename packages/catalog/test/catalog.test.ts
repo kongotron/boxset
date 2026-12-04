@@ -176,7 +176,13 @@ describe('presets', () => {
   it('contain no addresses, keys, passwords or personal names', () => {
     const dir = fileURLToPath(new URL('../../../presets/boxset-default/', import.meta.url));
     for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
-      const text = readFileSync(join(dir, f), 'utf8');
+      let text = readFileSync(join(dir, f), 'utf8');
+      // TRaSH guide format ids are public 32-hex hashes, not keys: check everything else.
+      if (f === 'recyclarr.json') {
+        const r = JSON.parse(text);
+        for (const id of [...(r.radarr ?? []), ...(r.sonarr ?? [])]) expect(id).toMatch(/^[0-9a-f]{32}$/);
+        text = JSON.stringify({ ...r, radarr: [], sonarr: [] });
+      }
       expect(text, f).not.toMatch(/\b(192\.168|172\.(1[6-9]|2\d|3[01]))\.\d+\.\d+/);
       expect(text, f).not.toMatch(/\b[0-9a-f]{32}\b/i);
       expect(text, f).not.toMatch(/"(api_?key|apikey|password|passkey|token|cookie)"\s*:\s*"[^"]+"/i);

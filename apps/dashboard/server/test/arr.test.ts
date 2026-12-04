@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { client } from '../src/http.ts';
-import { buildQualityProfile, ensureQbitClient, ensureRootFolder, importArrPreset, importableMetadataProfiles, setArrAuth, type ArrPreset } from '../src/wiring/arr.ts';
+import { buildQualityProfile, ensureQbitClient, ensureRootFolder, importArrPreset, importableMetadataProfiles, setArrAuth, setArrRegion, type ArrPreset } from '../src/wiring/arr.ts';
 import { fakeArr } from './fake-arr.ts';
 
 const sonarrPreset = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../../presets/boxset-default/sonarr.json'), 'utf8')) as ArrPreset;
@@ -61,6 +61,34 @@ describe('arr preset import', () => {
     const before = counts();
     await importArrPreset(c, sonarrPreset);
     expect(counts()).toEqual(before);
+  });
+
+  it('removes the built-in profiles the preset does not use, unless something uses them, and sets root folder defaults', async () => {
+    const stock = (id: number, name: string) => ({ id, name, upgradeAllowed: true, cutoff: 1, items: [], minFormatScore: 0, cutoffFormatScore: 0, minUpgradeFormatScore: 1, formatItems: [] });
+    const arr = fakeArr({ profiles: [stock(1, 'Any'), stock(2, 'SD'), stock(3, 'HD-720p'), stock(4, 'Ultra-HD')] });
+    // A Lidarr-style root folder that still points at a built-in profile.
+    arr.db.rootfolder.push({ id: 50, path: '/data/media/music', defaultQualityProfileId: 4 });
+    const c = client('http://sonarr:8989/api/v3', {}, arr.fetch);
+    const summary = await importArrPreset(c, sonarrPreset);
+    const names = arr.db.qualityprofile.map((p) => p.name);
+    expect(names).toContain('Any'); // in the preset
+    expect(names).not.toContain('SD');
+    expect(names).not.toContain('HD-720p');
+    expect(names).not.toContain('Ultra-HD'); // no longer the root folder default
+    const def = arr.db.qualityprofile.find((p) => p.name === sonarrPreset.defaultProfile)!;
+    expect(arr.db.rootfolder[0].defaultQualityProfileId).toBe(def.id);
+    expect(summary).toMatch(/removed unused built-in profiles SD, HD-720p, Ultra-HD/);
+  });
+
+  it('sets day-first dates and film ratings from the country, and leaves the US alone', async () => {
+    const arr = fakeArr();
+    const c = client('http://radarr:7878/api/v3', {}, arr.fetch);
+    expect(await setArrRegion(c, 'IE')).toBe('day-first dates, IE film ratings');
+    expect(arr.db.ui).toMatchObject({ shortDateFormat: 'DD MMM YYYY', calendarWeekColumnHeader: 'ddd DD/MM', timeFormat: 'h(:mm)a' });
+    expect(arr.db.metadata.certificationCountry).toBe('ie');
+    const us = fakeArr();
+    expect(await setArrRegion(client('http://radarr:7878/api/v3', {}, us.fetch), 'US')).toBe('US dates, US film ratings');
+    expect(us.db.ui.shortDateFormat).toBe('MMM D YYYY');
   });
 
   it('sets forms auth, root folder and the qBittorrent client idempotently', async () => {

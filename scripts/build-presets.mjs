@@ -28,13 +28,22 @@ const omit = (obj, ...keys) => Object.fromEntries(Object.entries(obj).filter(([k
 // not someone's personal sorting.
 const PORTABLE_TAGS = new Set(['anime', 'dual']);
 
+// Quality profiles worth handing to someone new: the ones the reference library actually uses
+// (checked 2026-12-04) plus their obvious pairs. The "Strict", Music and Standup variants were
+// unused and made Radarr's profile list 21 long.
+const KEEP_PROFILES = {
+  radarr: ['Any', 'Movies - 720', 'Movies - 1080', 'Movies - 4K', 'Documentary - 720', 'Documentary - 1080', 'Anime - 720', 'Anime - 1080'],
+  sonarr: ['Any', 'Prefer - 480', 'Prefer - 720', 'Prefer - 1080', 'Prefer - 4K', 'Prefer - 720 - Anime', 'Prefer - 1080 - Anime'],
+};
+
 function arrPreset(app, { defaultProfile, extraOmit = [] }) {
   const tags = read(`${app}-tag.json`);
   const tagLabel = new Map(tags.map((t) => [t.id, t.label]));
   const customFormats = read(`${app}-customformat.json`).map((cf) => omit(cf, 'id'));
   const cfName = new Map(read(`${app}-customformat.json`).map((cf) => [cf.id, cf.name]));
 
-  const qualityProfiles = read(`${app}-qualityprofile.json`).map((p) => ({
+  const keep = KEEP_PROFILES[app];
+  const qualityProfiles = read(`${app}-qualityprofile.json`).filter((p) => !keep || keep.includes(p.name)).map((p) => ({
     ...omit(p, 'id'),
     // Format ids differ per install; the dashboard maps these back by name.
     formatItems: p.formatItems.map((f) => ({ name: cfName.get(f.format) ?? f.name, score: f.score })),
@@ -113,13 +122,34 @@ write('qbittorrent.json', {
     lsd: qp.lsd,
     encryption: qp.encryption,
     preallocate_all: qp.preallocate_all,
+    dont_count_slow_torrents: qp.dont_count_slow_torrents,
+    slow_torrent_dl_rate_threshold: qp.slow_torrent_dl_rate_threshold,
+    // The reference host checks 15 at once on fast disks; a typical box does better with 2.
+    max_active_checking_torrents: 2,
+    // Never download programs: nothing a media library needs ships as one, and it is the
+    // usual way a fake release carries malware. (The arr junk formats reject them too.)
+    excluded_file_names_enabled: true,
+    excluded_file_names: ['*.exe', '*.scr', '*.bat', '*.cmd', '*.com', '*.lnk', '*.vbs', '*.msi', '*.ps1', '*.jar'].join('\n'),
     auto_tmm_enabled: true,
+    category_changed_tmm_enabled: true,
+    save_path_changed_tmm_enabled: true,
+    torrent_changed_tmm_enabled: true,
     // Paths for the one-mount layout, not the source host's.
     save_path: '/data/torrents',
     temp_path_enabled: true,
     temp_path: '/data/torrents/incomplete',
   },
 });
+
+// Recyclarr: only the TRaSH "unwanted" formats (ids), kept up to date daily. Which profiles
+// they score is decided on the box from the profiles the preset brings.
+try {
+  const rc = parse(readFileSync(join(rawDir, 'recyclarr.yml'), 'utf8'), { logLevel: 'error' });
+  const ids = (app) => Object.values(rc[app] ?? {}).flatMap((inst) => (inst.custom_formats ?? []).flatMap((cf) => cf.trash_ids ?? []));
+  write('recyclarr.json', { score: -10000, radarr: ids('radarr'), sonarr: ids('sonarr') });
+} catch {
+  console.warn('no recyclarr.yml in the raw export; skipping');
+}
 
 const bz = parse(readFileSync(join(rawDir, 'bazarr-config.yaml'), 'utf8'));
 write('bazarr.json', {

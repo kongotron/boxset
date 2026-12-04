@@ -181,7 +181,7 @@ export function qbittorrentConf(username: string, password: string): string {
   ].join('\n');
 }
 
-function chownIfRoot(path: string, uid: number, gid: number): void {
+export function chownIfRoot(path: string, uid: number, gid: number): void {
   if (process.getuid?.() !== 0) return;
   chownSync(path, uid, gid);
 }
@@ -209,17 +209,41 @@ export function arrConfigXml(port: number, apiKey: string): string {
 }
 
 /** Recyclarr pointed at the arrs. It syncs nothing until TRaSH templates are added. */
-export function recyclarrYml(config: BoxConfig, keyOf: (id: string) => string): string {
-  const lines = [
-    '# Written by boxset. Add TRaSH guide templates to sync quality profiles and formats:',
-    '#   https://recyclarr.dev/wiki/guide-configs/',
-    '# Careful: they replace the quality profiles boxset (or you) set up.',
-  ];
+export interface RecyclarrFormats {
+  score: number;
+  /** TRaSH custom format ids per app, and the profiles that should score them. */
+  radarr?: string[];
+  sonarr?: string[];
+  profiles: { radarr?: string[]; sonarr?: string[] };
+}
+
+export function recyclarrYml(config: BoxConfig, keyOf: (id: string) => string, formats?: RecyclarrFormats): string {
+  const lines = formats
+    ? [
+        '# Written by boxset from our preferences. Deliberately narrow: keeps the TRaSH "unwanted"',
+        '# formats (BR-DISK, low quality, extras, upscaled...) up to date and scored so they are never',
+        '# grabbed. It does not touch which qualities a profile allows, or the size limits.',
+      ]
+    : [
+        '# Written by boxset. Add TRaSH guide templates to sync quality profiles and formats:',
+        '#   https://recyclarr.dev/wiki/guide-configs/',
+        '# Careful: they replace the quality profiles boxset (or you) set up.',
+      ];
+  let servers = 0;
   for (const id of ['sonarr', 'radarr'] as const) {
     if (!config.apps.includes(id) || !keyOf(id)) continue;
+    servers++;
     lines.push(`${id}:`, `  ${id}:`, `    base_url: ${internalUrl(config, id)}`, `    api_key: ${keyOf(id)}`);
+    const ids = formats?.[id] ?? [];
+    const profiles = formats?.profiles[id] ?? [];
+    if (ids.length && profiles.length) {
+      lines.push('    delete_old_custom_formats: false', '    custom_formats:', '      - trash_ids:');
+      for (const t of ids) lines.push(`          - ${t}`);
+      lines.push('        assign_scores_to:');
+      for (const p of profiles) lines.push(`          - name: ${JSON.stringify(p)}`, `            score: ${formats!.score}`);
+    }
   }
-  return lines.length > 3 ? lines.join('\n') + '\n' : '';
+  return servers ? lines.join('\n') + '\n' : '';
 }
 
 /**

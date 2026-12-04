@@ -1,13 +1,14 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getApp, internalUrl, type BoxConfig } from '@boxset/catalog';
 import { client, probe, sleep, type Client } from '../http.ts';
 import { readApiKey } from '../keys.ts';
+import { chownIfRoot, recyclarrYml, type RecyclarrFormats } from '../prepare.ts';
 import type { Paths } from '../paths.ts';
 import type { Login, Secrets } from '../secrets.ts';
-import { ensureArrTag, ensureQbitClient, ensureRootFolder, importArrPreset, setArrAuth, type ArrKind, type ArrPreset } from './arr.ts';
+import { ensureArrTag, ensureQbitClient, setArrRegion, ensureRootFolder, importArrPreset, setArrAuth, type ArrKind, type ArrPreset } from './arr.ts';
 import { wireBazarr, type BazarrPreset } from './bazarr.ts';
-import { wireJellyfin } from './jellyfin.ts';
+import { countryFor, wireJellyfin } from './jellyfin.ts';
 import { wireAudiobookshelf, wireKavita } from './readers.ts';
 import { addIndexers, ensureApplication, ensureFlareSolverrProxy, ensureMinimumSeeders, ensureTag, type IndexerPreset } from './prowlarr.ts';
 import { Qbit } from './qbittorrent.ts';
@@ -122,7 +123,16 @@ export function buildSteps(config: BoxConfig): StepDef[] {
         await q.ensureCategories([...cats].map((name) => ({ name, savePath: `/data/torrents/${name}` })));
         // Unfinished downloads in their own folder, so apps that watch a category folder
         // (Mylar, LazyLibrarian) never pick up a half-downloaded file.
-        await q.setPreferences({ temp_path_enabled: true, temp_path: '/data/torrents/incomplete' });
+        // Moving a torrent to another category moves its files too (otherwise Sonarr and the
+        // rest look in the new folder and find nothing).
+        await q.setPreferences({
+          temp_path_enabled: true,
+          temp_path: '/data/torrents/incomplete',
+          auto_tmm_enabled: true,
+          category_changed_tmm_enabled: true,
+          save_path_changed_tmm_enabled: true,
+          torrent_changed_tmm_enabled: true,
+        });
         return `Categories ${[...cats].join(', ') || 'none'}; unfinished downloads in torrents/incomplete`;
       },
     });
@@ -162,6 +172,15 @@ export function buildSteps(config: BoxConfig): StepDef[] {
         },
       });
     }
+    steps.push({
+      id: `${kind}-regional`,
+      app: kind,
+      title: `${name}: dates and ratings for ${config.timezone || 'this time zone'}`,
+      deps: [],
+      async run(ctx) {
+        return setArrRegion(await arrClient(ctx, kind), countryFor(ctx.config.timezone));
+      },
+    });
     if (has('qbittorrent')) {
       steps.push({
         id: `${kind}-downloadclient`,
@@ -322,6 +341,31 @@ export function preferenceSteps(config: BoxConfig): StepDef[] {
         const preset = loadPreset<ArrPreset>(ctx.paths, ctx.config, kind);
         if (!preset) return `No preferences for ${name} in this set`;
         return importArrPreset(await arrClient(ctx, kind), preset);
+      },
+    });
+  }
+  if (has('recyclarr')) {
+    steps.push({
+      id: 'recyclarr-preferences',
+      app: 'recyclarr',
+      title: 'Recyclarr: keep the junk-release formats up to date',
+      // After the profiles exist, so it scores exactly the ones the preset brought.
+      deps: ['sonarr-presets', 'radarr-presets'].filter((d) => has(d.split('-')[0])),
+      async run(ctx) {
+        const formats = loadPreset<Omit<RecyclarrFormats, 'profiles'>>(ctx.paths, ctx.config, 'recyclarr');
+        if (!formats) return 'No Recyclarr preferences in this set';
+        const profiles: RecyclarrFormats['profiles'] = {};
+        for (const kind of ['sonarr', 'radarr'] as const) {
+          if (has(kind)) profiles[kind] = (await (await arrClient(ctx, kind)).get<{ name: string }[]>('/qualityprofile')).map((p) => p.name);
+        }
+        const keys: Record<string, string> = {};
+        for (const kind of ['sonarr', 'radarr']) if (has(kind)) keys[kind] = await ctx.apiKey(kind);
+        const text = recyclarrYml(ctx.config, (id) => keys[id] ?? '', { ...formats, profiles });
+        const file = join(ctx.paths.installDir, 'config', 'recyclarr', 'recyclarr.yml');
+        writeFileSync(file, text, { mode: 0o600 });
+        chownIfRoot(file, ctx.config.puid, ctx.config.pgid);
+        const n = (profiles.sonarr?.length ?? 0) + (profiles.radarr?.length ?? 0);
+        return `${(formats.radarr?.length ?? 0) + (formats.sonarr?.length ?? 0)} formats scored ${formats.score} in ${n} profiles; syncs daily`;
       },
     });
   }
