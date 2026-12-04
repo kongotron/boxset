@@ -82,6 +82,7 @@ function appService(app: AppDef, config: BoxConfig, root: string, data: string, 
     if (app.userEnv !== 'linuxserver' || app.image.startsWith('ghcr.io/haveagitgat/')) svc.group_add = ['${RENDER_GID:-video}'];
   }
   if (app.cpus) svc.cpus = app.cpus;
+  if (app.hostPid) svc.pid = 'host';
   svc.labels = {
     'boxset.app': app.id,
     ...(app.port ? { 'boxset.port': String(app.port) } : {}),

@@ -28,7 +28,7 @@ describe('install.sh', () => {
     const resolve = (server: string, picked: string[]) => JSON.parse(sh(`resolve_apps ${server}`, JSON.stringify(picked)));
 
     it('adds dependencies and the media server, in catalog order', () => {
-      expect(resolve('plex', ['seerr'])).toEqual(['sonarr', 'radarr', 'prowlarr', 'qbittorrent', 'plex', 'seerr', 'jovi', 'docker-proxy']);
+      expect(resolve('plex', ['seerr'])).toEqual(['sonarr', 'radarr', 'prowlarr', 'qbittorrent', 'plex', 'seerr', 'jovi', 'glances', 'docker-proxy']);
     });
     it('drops Plex and Tautulli when Jellyfin is chosen', () => {
       const apps = resolve('jellyfin', ['sonarr', 'tautulli', 'plex']);
@@ -37,7 +37,7 @@ describe('install.sh', () => {
       expect(apps).not.toContain('tautulli');
     });
     it('allows no media server', () => {
-      expect(resolve('none', ['radarr'])).toEqual(['radarr', 'prowlarr', 'qbittorrent', 'jovi', 'docker-proxy']);
+      expect(resolve('none', ['radarr'])).toEqual(['radarr', 'prowlarr', 'qbittorrent', 'jovi', 'glances', 'docker-proxy']);
     });
   });
 

@@ -37,7 +37,7 @@ describe('resolveConfig', () => {
   it('pulls in dependencies and keeps catalog order', () => {
     const c = resolveConfig({ ...defaultConfig(), apps: ['seerr'] });
     // jovi and its Docker proxy come with every box.
-    expect(c.apps).toEqual(['sonarr', 'radarr', 'prowlarr', 'qbittorrent', 'seerr', 'jovi', 'docker-proxy']);
+    expect(c.apps).toEqual(['sonarr', 'radarr', 'prowlarr', 'qbittorrent', 'seerr', 'jovi', 'glances', 'docker-proxy']);
   });
 
   it('drops VPN routing for unselected or VPN-incapable apps', () => {
@@ -101,6 +101,15 @@ describe('generateCompose', () => {
     expect(hw.services.plex.group_add).toBeUndefined();
     expect(hw.services.audiobookshelf.user).toBe(`${c.puid}:${c.pgid}`);
     expect(hw.services.qbit_manage.volumes).toContain(`${c.installDir}/config/qbittorrent/qBittorrent:/qbittorrent:ro`);
+  });
+
+  it('runs glances on every box with a view of the whole PC, read-only', () => {
+    const doc = parse(generateCompose(resolveConfig({ ...c, apps: ['sonarr'] })));
+    const g = doc.services.glances;
+    expect(g.network_mode).toBe('host');
+    expect(g.pid).toBe('host');
+    expect(g.volumes).toEqual(expect.arrayContaining(['/var/run/docker.sock:/var/run/docker.sock:ro', `${c.dataDir}/:/data:ro`]));
+    expect(g.environment.GLANCES_OPT).toBe('-w --disable-webui');
   });
 
   it('labels what Watchtower may update: not gluetun, not qBittorrent', () => {

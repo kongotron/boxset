@@ -328,6 +328,28 @@ export const APPS: AppDef[] = [
     }),
   },
   {
+    id: 'glances',
+    name: 'glances',
+    category: 'core',
+    description: 'Watches the PC itself (CPU, memory, disks, network) so jovi can show its health.',
+    image: 'nicolargo/glances:latest-full',
+    port: 61208,
+    ip: 6,
+    homepage: 'https://nicolargo.github.io/glances/',
+    always: true,
+    api: { kind: 'none' },
+    healthPath: '/api/4/status',
+    userEnv: 'none',
+    // The whole PC, not just its own container: host network and processes, Docker read-only
+    // for per-app figures, the media disk read-only for its space. Only the data API is
+    // served (no web page); jovi reads it at host.docker.internal:61208.
+    hostNetwork: true,
+    hostPid: true,
+    hostMounts: [['/var/run/docker.sock', '/var/run/docker.sock:ro'], ['/etc/os-release', '/etc/os-release:ro']],
+    dataMounts: [['', '/data:ro']],
+    env: () => ({ GLANCES_OPT: '-w --disable-webui' }),
+  },
+  {
     id: 'docker-proxy',
     name: 'Docker access for jovi',
     category: 'core',

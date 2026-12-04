@@ -114,6 +114,8 @@ export interface AppDef {
   extraPorts?: string[];
   /** Run with host networking (Plex: local discovery + "local network" detection). */
   hostNetwork?: boolean;
+  /** See the host's processes (pid: host), for a monitor that reports on the whole PC. */
+  hostPid?: boolean;
   /** Short note shown on the website and dashboard when manual steps remain. */
   manualSteps?: string;
 }
