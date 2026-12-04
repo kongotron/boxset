@@ -725,6 +725,160 @@ create_owner() {
   fi
 }
 
+# ---------------------------------------------------------------------------------------
+# A fixed address, so bookmarks keep working
+# ---------------------------------------------------------------------------------------
+NET_IFACE='' NET_IP='' NET_PREFIX='' NET_GW='' NET_DNS='' NET_DHCP=0 NET_STACK=unknown
+STATIC_MODE=none STATIC_IP=''
+
+net_facts() {
+  NET_IFACE=$(ip route show default 2>/dev/null | awk '{for (i = 1; i <= NF; i++) if ($i == "dev") {print $(i + 1); exit}}')
+  [ -n "$NET_IFACE" ] || return 0
+  read -r NET_IP NET_PREFIX < <(ip -4 -o addr show dev "$NET_IFACE" scope global 2>/dev/null | awk '{split($4, a, "/"); print a[1], a[2]; exit}')
+  NET_GW=$(ip route show default dev "$NET_IFACE" 2>/dev/null | awk '{print $3; exit}')
+  ip route show default dev "$NET_IFACE" 2>/dev/null | grep -q 'proto dhcp' && NET_DHCP=1
+  # The real DNS servers, not the local 127.0.0.53 stub.
+  NET_DNS=$(resolvectl dns "$NET_IFACE" 2>/dev/null | sed 's/^[^:]*: *//' | tr ' ' '\n' | grep -E '^[0-9.]+$' | head -n 3 | xargs)
+  [ -n "$NET_DNS" ] || NET_DNS=$(awk '$1 == "nameserver" && $2 !~ /^127\./ {print $2}' /etc/resolv.conf 2>/dev/null | head -n 3 | xargs)
+  [ -n "$NET_DNS" ] || NET_DNS=$NET_GW
+  if [ "$(systemctl is-active NetworkManager 2>/dev/null)" = active ] && command -v nmcli >/dev/null 2>&1 \
+    && [ -n "$(nmcli -g GENERAL.CONNECTION device show "$NET_IFACE" 2>/dev/null)" ]; then
+    NET_STACK='nm'
+  elif command -v netplan >/dev/null 2>&1 && [ -n "$(netplan get "ethernets.$NET_IFACE" 2>/dev/null | grep -v '^null$')" ]; then
+    NET_STACK=netplan
+  fi
+}
+
+# Over SSH? sudo drops SSH_CONNECTION, so also look for sshd among this script's ancestors.
+over_ssh() {
+  [ -n "${SSH_CONNECTION:-}" ] && return 0
+  local pid=$$ comm
+  while [ "$pid" -gt 1 ] 2>/dev/null; do
+    comm=$(cat "/proc/$pid/comm" 2>/dev/null) || return 1
+    case $comm in sshd | sshd-session) return 0 ;; esac
+    pid=$(awk '{print $4}' "/proc/$pid/stat" 2>/dev/null) || return 1
+  done
+  return 1
+}
+
+ask_network() {
+  step "Network"
+  net_facts
+  if [ -z "$NET_IP" ] || [ -z "$NET_GW" ]; then
+    info "Could not work out this PC's network settings; leaving them alone."
+    return
+  fi
+  if [ "$NET_DHCP" = 0 ]; then
+    ok "This PC already has a fixed address: $NET_IP"
+    return
+  fi
+  local a mode
+  a=$(answer '.staticIp')
+  if [ "$NET_STACK" = unknown ]; then
+    info "This PC is at $NET_IP, given by your router, so it could change one day."
+    info "To keep it, reserve $NET_IP for this PC in your router's settings (often called DHCP reservation)."
+    MANUAL+=("Network: reserve $NET_IP for this PC in your router (DHCP reservation), so bookmarks keep working.")
+    return
+  fi
+  case $a in
+    keep) mode=keep ;;
+    dhcp) mode=dhcp ;;
+    [0-9]*.[0-9]*.[0-9]*.[0-9]*) mode=other; STATIC_IP=$a ;;
+    '')
+      info "This PC is at $NET_IP for now. Your router gave it that address, so it can change,"
+      info "and then bookmarks to jovi and the apps stop working."
+      local opts=("Keep $NET_IP for good (recommended)" "Leave it to the router")
+      if ! over_ssh; then opts+=("Use a different address"); fi
+      choose a "Fix this PC's address?" 1 "${opts[@]}"
+      case $a in 1) mode=keep ;; 2) mode=dhcp ;; 3) mode=other ;; esac
+      ;;
+    *) die "answers: staticIp must be keep, dhcp or an address like 192.168.1.50" ;;
+  esac
+  if [ "$mode" = other ]; then
+    if over_ssh; then
+      die "changing the address would cut this SSH session; keep $NET_IP now (staticIp: keep), or run the installer on the PC itself"
+    fi
+    [ -n "$STATIC_IP" ] || ask STATIC_IP "New address (same network as $NET_GW)" ''
+    [[ $STATIC_IP =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "$STATIC_IP is not an address like 192.168.1.50"
+    [ "${STATIC_IP%.*}" = "${NET_GW%.*}" ] || die "$STATIC_IP is not on the same network as your router ($NET_GW)"
+    if [ "$STATIC_IP" != "$NET_IP" ] && ping -c1 -W1 "$STATIC_IP" >/dev/null 2>&1; then
+      die "something on your network already answers at $STATIC_IP; pick another address"
+    fi
+  else
+    STATIC_IP=$NET_IP
+  fi
+  STATIC_MODE=$mode
+  case $mode in
+    dhcp) info "Leaving it to the router. Tip: reserve $NET_IP for this PC in the router instead." ;;
+    *) ok "This PC will stay at $STATIC_IP" ;;
+  esac
+}
+
+# The address is checked before it is kept: still reaching the router and the internet,
+# or everything goes back to how it was.
+net_works() {
+  local i
+  # Test hook: pretend the new address does not work, to exercise the rollback.
+  [ "${BOXSET_TEST_NET_FAIL:-0}" != 1 ] || return 1
+  for i in $(seq 1 20); do
+    if ip -4 -o addr show dev "$NET_IFACE" | grep -q " $1/" && ping -c1 -W1 "$NET_GW" >/dev/null 2>&1 \
+      && curl -fsS -m 5 -o /dev/null https://github.com 2>/dev/null; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+apply_static_ip() {
+  [ "$STATIC_MODE" = keep ] || [ "$STATIC_MODE" = other ] || return 0
+  local cidr="$STATIC_IP/$NET_PREFIX"
+  if [ "$DRY_RUN" = 1 ]; then
+    info "would fix this PC at $cidr (gateway $NET_GW, DNS $NET_DNS) using $NET_STACK"
+    return
+  fi
+  if [ "$NET_STACK" = netplan ]; then
+    local f=/etc/netplan/90-boxset-static.yaml dns
+    dns=$(printf '%s' "$NET_DNS" | sed 's/ /, /g')
+    # Same name as the existing entry, so it overrides only the addressing.
+    printf 'network:\n  version: 2\n  ethernets:\n    %s:\n      dhcp4: false\n      addresses: [%s]\n      routes:\n        - to: default\n          via: %s\n      nameservers:\n        addresses: [%s]\n' \
+      "$NET_IFACE" "$cidr" "$NET_GW" "$dns" >"$f"
+    chmod 600 "$f"
+    # cloud-init would otherwise rewrite the network config on a later boot.
+    if [ -d /etc/cloud/cloud.cfg.d ]; then
+      printf 'network: {config: disabled}\n' >/etc/cloud/cloud.cfg.d/99-boxset-network.cfg
+    fi
+    if netplan generate 2>/dev/null && netplan apply 2>/dev/null && net_works "$STATIC_IP"; then
+      ok "This PC is fixed at $STATIC_IP"
+    else
+      rm -f "$f" /etc/cloud/cloud.cfg.d/99-boxset-network.cfg
+      netplan apply 2>/dev/null || true
+      warn "Fixing the address did not work, so it is back to how it was. Reserve $NET_IP in your router instead."
+      MANUAL+=("Network: reserve $NET_IP for this PC in your router (DHCP reservation), so bookmarks keep working.")
+    fi
+  elif [ "$NET_STACK" = nm ]; then
+    local con old
+    con=$(nmcli -g GENERAL.CONNECTION device show "$NET_IFACE")
+    old=$(nmcli -g ipv4.method connection show "$con")
+    if nmcli connection modify "$con" ipv4.method manual ipv4.addresses "$cidr" ipv4.gateway "$NET_GW" ipv4.dns "$(printf '%s' "$NET_DNS" | tr ' ' ',')" \
+      && nmcli connection up "$con" >/dev/null && net_works "$STATIC_IP"; then
+      ok "This PC is fixed at $STATIC_IP"
+    else
+      nmcli connection modify "$con" ipv4.method "${old:-auto}" ipv4.addresses '' ipv4.gateway '' ipv4.dns '' 2>/dev/null || true
+      nmcli connection up "$con" >/dev/null 2>&1 || true
+      warn "Fixing the address did not work, so it is back to how it was. Reserve $NET_IP in your router instead."
+      MANUAL+=("Network: reserve $NET_IP for this PC in your router (DHCP reservation), so bookmarks keep working.")
+    fi
+  fi
+}
+
+# <hostname>.local on the home network: works even if the address changes, and on phones.
+setup_mdns() {
+  if ! command -v avahi-daemon >/dev/null 2>&1; then apt_install avahi-daemon >/dev/null; fi
+  run systemctl enable -q --now avahi-daemon
+  ok "Also reachable as $(hostname).local"
+}
+
 summary_and_confirm() {
   step "Ready to set up"
   info "Apps:       $(names_of "$APPS_JSON")"
@@ -733,6 +887,7 @@ summary_and_confirm() {
   info "Files:      owned by $OWNER"
   info "Time zone:  $TIMEZONE"
   info "VPN:        ${VPN_PROVIDER:-none}${VPN_TYPE:+ ($VPN_TYPE)}"
+  case $STATIC_MODE in keep | other) info "Address:    fixed at $STATIC_IP" ;; esac
   info "Video conversion hardware: $([ "$HW_TRANSCODE" = true ] && echo on || echo off)"
   [ "$DRY_RUN" = 0 ] || { info "${B}Dry run: nothing will be changed.${N}"; return 0; }
   if [ "$(answer '.confirm')" = true ]; then return 0; fi
@@ -836,11 +991,13 @@ apt_install() { apt_get install -y --no-install-recommends "$@"; }
 
 system_setup() {
   step "Preparing the system"
+  apply_static_ip
   apt_get update
   setup_docker
   setup_no_sleep
   setup_graphics
   setup_updates
+  setup_mdns
   setup_tweaks
 }
 
@@ -1184,6 +1341,9 @@ finish() {
   step "Done"
   if [ "$DRY_RUN" = 1 ]; then info "Dry run finished. Nothing was changed."; return; fi
   info "Settings: $INSTALL_DIR    Media: $DATA_DIR"
+  if has_app jovi; then
+    info "Open jovi: ${B}http://${LAN_IP:-$(hostname).local}:8484${N}  (or http://$(hostname).local:8484)"
+  fi
   info "Log in to each app as ${B}admin${N} with the password you chose."
   local id t
   for id in $(jq -r '.apps[]' "$INSTALL_DIR/boxset.json" 2>/dev/null); do
@@ -1249,6 +1409,7 @@ main() {
   ask_timezone
   ask_vpn
   ask_password
+  ask_network
   summary_and_confirm
 
   create_owner
