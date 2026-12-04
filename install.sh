@@ -507,7 +507,7 @@ add_fstab() { # device mountpoint fstype options
 # ---------------------------------------------------------------------------------------
 # 4. Questions
 # ---------------------------------------------------------------------------------------
-APPS_JSON='[]' TIMEZONE='' VPN_PROVIDER='' VPN_TYPE='' VPN_COUNTRIES='' VPN_VALUES='{}' ADMIN_PASSWORD='' PASSWORD_GENERATED=0
+COMICVINE_KEY='' TMDB_KEY='' APPS_JSON='[]' TIMEZONE='' VPN_PROVIDER='' VPN_TYPE='' VPN_COUNTRIES='' VPN_VALUES='{}' ADMIN_PASSWORD='' PASSWORD_GENERATED=0
 PUID=0 PGID=0 OWNER='' OWNER_SYSTEM=0
 
 prev_config() {
@@ -706,6 +706,41 @@ ask_password() {
   fi
   if [ -z "$ADMIN_PASSWORD" ]; then ADMIN_PASSWORD=$(random_secret 16); PASSWORD_GENERATED=1; fi
   ok "Password set"
+}
+
+# Two free keys that make an app useful from day one; both optional and kept on re-runs.
+ask_keys() {
+  local env=$INSTALL_DIR/.env mylar=0 kometa=0
+  jq -e 'index("mylar3")' <<<"$APPS_JSON" >/dev/null && mylar=1
+  jq -e 'index("kometa")' <<<"$APPS_JSON" >/dev/null && kometa=1
+  [ $((mylar + kometa)) -gt 0 ] || return 0
+  COMICVINE_KEY=$(answer '.comicvineKey'); TMDB_KEY=$(answer '.tmdbKey')
+  [ -n "$COMICVINE_KEY" ] || COMICVINE_KEY=$(env_get "$env" COMICVINE_API_KEY 2>/dev/null || true)
+  [ -n "$TMDB_KEY" ] || TMDB_KEY=$(env_get "$env" TMDB_API_KEY 2>/dev/null || true)
+  if [ "$CAN_ASK" = 1 ] && { { [ $mylar = 1 ] && [ -z "$COMICVINE_KEY" ]; } || { [ $kometa = 1 ] && [ -z "$TMDB_KEY" ]; }; }; then
+    step "Free API keys (optional)"
+    if [ $mylar = 1 ] && [ -z "$COMICVINE_KEY" ]; then
+      info "Mylar finds comics through ComicVine. A free key: comicvine.gamespot.com/api (sign up, copy it)."
+      ask COMICVINE_KEY "ComicVine API key (Enter to skip)" ''
+    fi
+    if [ $kometa = 1 ] && [ -z "$TMDB_KEY" ]; then
+      info "Kometa builds Plex collections from TMDb. A free key: themoviedb.org > Settings > API."
+      ask TMDB_KEY "TMDb API key (Enter to skip)" ''
+    fi
+  fi
+  COMICVINE_KEY=$(tr -cd '0-9a-fA-F' <<<"$COMICVINE_KEY"); TMDB_KEY=$(tr -cd '0-9a-fA-F' <<<"$TMDB_KEY")
+  return 0
+}
+
+# Mylar reads its ComicVine key from config.ini at start: set it while stopped.
+mylar_comicvine() {
+  has_app mylar3 && [ -n "$COMICVINE_KEY" ] || return 0
+  local ini=$INSTALL_DIR/config/mylar3/mylar/config.ini
+  [ -f "$ini" ] || return 0
+  grep -q "^comicvine_api = $COMICVINE_KEY\$" "$ini" && return 0
+  compose stop mylar3 </dev/null >/dev/null 2>&1 || true
+  ini_set "$ini" comicvine_api "$COMICVINE_KEY"
+  if compose start mylar3 </dev/null >/dev/null 2>&1; then ok "Mylar3: ComicVine key added"; else warn "Mylar3 did not start again (docker logs mylar3)"; fi
 }
 
 pick_owner() {
@@ -957,6 +992,8 @@ write_config() {
       env_line GLUETUN_API_KEY "$gluetun_key"
       env_line PLEX_TOKEN "$plex_token"
       env_line PLEX_CLIENT_ID "$plex_client"
+      env_line COMICVINE_API_KEY "$COMICVINE_KEY"
+      env_line TMDB_API_KEY "$TMDB_KEY"
       env_line TDARR_API_KEY "$tdarr_key"
       env_line PLEX_CLAIM ''
       local i
@@ -1146,7 +1183,7 @@ setup_run() {
   if [ "$1" = --net ]; then net=(--network boxset --add-host host.docker.internal:host-gateway); shift; fi
   local args=(-e "BOXSET_DIR=$INSTALL_DIR" -e "BOXSET_PUID=$PUID" -e "BOXSET_PGID=$PGID"
     -e "ADMIN_PASSWORD=$(env_get "$env" ADMIN_PASSWORD)" -e "BOXSET_NOT_STARTED=$(IFS=,; echo "${NOT_STARTED[*]}")"
-    -e "BOXSET_LAN_IP=${LAN_IP:-}" -e "PLEX_TOKEN=$(env_get "$env" PLEX_TOKEN)" -e "TDARR_API_KEY=$(env_get "$env" TDARR_API_KEY)")
+    -e "BOXSET_LAN_IP=${LAN_IP:-}" -e "PLEX_TOKEN=$(env_get "$env" PLEX_TOKEN)" -e "TMDB_API_KEY=$(env_get "$env" TMDB_API_KEY)" -e "COMICVINE_API_KEY=$(env_get "$env" COMICVINE_API_KEY)" -e "TDARR_API_KEY=$(env_get "$env" TDARR_API_KEY)")
   for id in SONARR RADARR LIDARR PROWLARR LAZYLIBRARIAN MYLAR3; do args+=(-e "${id}_API_KEY=$(env_get "$env" "${id}_API_KEY")"); done
   [ -z "${BOXSET_PRESETS_DIR:-}" ] || args+=(-v "$BOXSET_PRESETS_DIR:/presets:ro" -e BOXSET_PRESETS=/presets)
   docker run --rm "${net[@]}" -v "$INSTALL_DIR:$INSTALL_DIR" -v "$DATA_DIR:/data" "${args[@]}" "$(setup_image)" "$@" </dev/null
@@ -1342,6 +1379,7 @@ wire_apps() {
   print_steps < <(setup_run --net wire 2>&1 || true)
   plex_followup
   pinchflat_profile
+  mylar_comicvine
   restart_jovi
 }
 
@@ -1396,6 +1434,11 @@ plex_followup() {
   if has_app plex-auto-languages; then
     if compose up -d plex-auto-languages </dev/null >/dev/null 2>&1; then ok "Plex Auto Languages started"
     else warn "Plex Auto Languages did not start (docker logs plex-auto-languages)"; fi
+  fi
+  # The setup tool writes Kometa's config once it has Plex and a TMDb key.
+  if has_app kometa && [ -f "$INSTALL_DIR/config/kometa/config.yml" ]; then
+    if compose up -d kometa </dev/null >/dev/null 2>&1; then ok "Kometa started (runs nightly at 04:30)"
+    else warn "Kometa did not start (docker logs kometa)"; fi
   fi
 }
 
@@ -1502,6 +1545,7 @@ finish() {
   for id in $(jq -r '.apps[]' "$INSTALL_DIR/boxset.json" 2>/dev/null); do
     [ "$(app_field "$id" later)" = true ] || continue
     [ "$id" = plex-auto-languages ] && continue   # handled by plex_followup
+    [ "$id" = kometa ] && [ -f "$INSTALL_DIR/config/kometa/config.yml" ] && continue   # set up and started by boxset
     t=$(app_field "$id" manual); [ -z "$t" ] || MANUAL+=("$(app_name "$id"): $t")
   done
   write_report
@@ -1563,6 +1607,7 @@ main() {
   ask_timezone
   ask_vpn
   ask_password
+  ask_keys
   ask_network
   summary_and_confirm
 

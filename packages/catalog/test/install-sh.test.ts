@@ -126,6 +126,21 @@ describe('install.sh', () => {
     expect(out).toContain('first_run_complete = 1');
   });
 
+  it('keeps optional API keys from the answers or the last run, and sets the ComicVine key in Mylar while it is stopped', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'boxset-keys-'));
+    writeFileSync(join(dir, 'boxset.json'), JSON.stringify({ apps: ['mylar3', 'kometa'] }));
+    writeFileSync(join(dir, '.env'), "TMDB_API_KEY='0a1b2c'\n");
+    writeFileSync(join(dir, 'answers.json'), JSON.stringify({ comicvineKey: ' aa00ff99 ' }));
+    mkdirSync(join(dir, 'config/mylar3/mylar'), { recursive: true });
+    writeFileSync(join(dir, 'config/mylar3/mylar/config.ini'), '[CV]\ncomicvine_api = None\ncv_only = True\n');
+    const out = sh(`INSTALL_DIR="${dir}"; ANSWERS="${dir}/answers.json"; CAN_ASK=0; APPS_JSON='["mylar3","kometa"]'
+      compose() { echo "compose $*" >>"${dir}/calls"; }
+      ask_keys; echo "CV=[$COMICVINE_KEY] TMDB=[$TMDB_KEY]"; mylar_comicvine 2>&1; mylar_comicvine 2>&1; cat "${dir}/calls"; cat "${dir}/config/mylar3/mylar/config.ini"`);
+    expect(out).toContain('CV=[aa00ff99] TMDB=[0a1b2c]');
+    expect(out).toContain('comicvine_api = aa00ff99');
+    expect(out.match(/compose stop mylar3/g)).toHaveLength(1); // the second run sees it is already set
+  });
+
   it('skips Plex sign-in when the answers say no', () => {
     const dir = mkdtempSync(join(tmpdir(), 'boxset-plex-no-'));
     writeFileSync(join(dir, 'boxset.json'), JSON.stringify({ apps: ['plex'] }));

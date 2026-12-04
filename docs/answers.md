@@ -15,3 +15,6 @@
 | `plexSignIn` | `true`: print a Plex sign-in link and wait up to 10 minutes for it (even without a keyboard); `false`: skip; leave out to ask |
 | `preferences` | `true` / `false`: import our preferences and tweaks at the end |
 | `confirm` | `true` skips the final "Go ahead?" |
+
+| `comicvineKey` | optional free ComicVine API key: Mylar3 can search for comics straight away |
+| `tmdbKey` | optional free TMDb API key: with a Plex sign-in, boxset writes Kometa's config and starts it |

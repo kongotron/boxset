@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getApp, internalUrl, type BoxConfig } from '@boxset/catalog';
 import { client, probe, sleep, type Client } from '../http.ts';
@@ -11,6 +11,7 @@ import { wireBazarr, type BazarrPreset } from './bazarr.ts';
 import { countryFor, wireJellyfin } from './jellyfin.ts';
 import { ensureArrPlexConnection, plexClient, wirePlex } from './plex.ts';
 import { service, wireSeerr } from './seerr.ts';
+import { wireKometa } from './kometa.ts';
 import { wireAudiobookshelf, wireKavita } from './readers.ts';
 import { addIndexers, ensureApplication, ensureFlareSolverrProxy, ensureMinimumSeeders, ensureTag, type IndexerPreset } from './prowlarr.ts';
 import { Qbit } from './qbittorrent.ts';
@@ -109,7 +110,7 @@ function login(ctx: WireContext, id: string): Login {
 }
 
 /** The setup checklist for a config, in display order. */
-export function buildSteps(config: BoxConfig, opts: { plexSignedIn?: boolean } = {}): StepDef[] {
+export function buildSteps(config: BoxConfig, opts: { plexSignedIn?: boolean; tmdbKey?: string; comicvineKey?: boolean } = {}): StepDef[] {
   const has = (id: string) => config.apps.includes(id);
   const steps: StepDef[] = [];
   const qbitStep = has('qbittorrent') ? ['qbittorrent-setup'] : [];
@@ -360,6 +361,32 @@ export function buildSteps(config: BoxConfig, opts: { plexSignedIn?: boolean } =
     });
   }
 
+  if (has('kometa') && has('plex') && opts.plexSignedIn && opts.tmdbKey) {
+    const tmdbKey = opts.tmdbKey;
+    steps.push({
+      id: 'kometa-setup',
+      app: 'kometa',
+      title: 'Kometa: Plex collections and poster badges',
+      deps: ['plex-setup'],
+      async run(ctx) {
+        const country = countryFor(ctx.config.timezone) || 'US';
+        const dir = join(ctx.paths.installDir, 'config', 'kometa');
+        mkdirSync(dir, { recursive: true });
+        chownIfRoot(dir, ctx.config.puid, ctx.config.pgid);
+        const file = join(dir, 'config.yml');
+        const r = await wireKometa(plexClient(internalUrl(ctx.config, 'plex'), ctx.plexToken!, ctx.fetch), file, {
+          plexUrl: internalUrl(ctx.config, 'plex'),
+          plexToken: ctx.plexToken!,
+          tmdbKey,
+          language: 'en',
+          region: country,
+        });
+        if (r.written) chownIfRoot(file, ctx.config.puid, ctx.config.pgid);
+        return r.detail;
+      },
+    });
+  }
+
   // Readers that let the first visitor make the admin account: boxset makes it first.
   const readers: [string, string, typeof wireKavita][] = [
     ['kavita', 'Kavita: admin login and Comics, Books libraries', wireKavita],
@@ -517,7 +544,7 @@ export function preferenceSteps(config: BoxConfig): StepDef[] {
   return steps;
 }
 
-function manualSteps(config: BoxConfig, opts: { plexSignedIn?: boolean } = {}): StepDef[] {
+function manualSteps(config: BoxConfig, opts: { plexSignedIn?: boolean; comicvineKey?: boolean } = {}): StepDef[] {
   const has = (id: string) => config.apps.includes(id);
   const out: StepDef[] = [];
   const manual = (app: string, title: string, detail: string) =>
@@ -535,7 +562,7 @@ function manualSteps(config: BoxConfig, opts: { plexSignedIn?: boolean } = {}): 
   if (has('tautulli') && !(opts.plexSignedIn && has('plex'))) {
     manual('tautulli', 'Tautulli', 'Open it and sign in with your Plex account. Plex server address: host.docker.internal, port 32400.');
   }
-  if (has('mylar3')) {
+  if (has('mylar3') && !opts.comicvineKey) {
     manual('mylar3', 'Mylar3', getApp('mylar3').manualSteps ?? '');
   }
   if (has('tdarr')) manual('tdarr', 'Tdarr', getApp('tdarr').manualSteps ?? '');
